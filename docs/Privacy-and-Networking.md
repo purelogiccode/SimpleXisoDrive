@@ -24,7 +24,7 @@ No other connections are made by the application.
 ```json
 {
   "applicationId": "simplexisodrive",
-  "version": "1.7.0"
+  "version": "1.8.0"
 }
 ```
 
@@ -60,7 +60,7 @@ an unhandled exception, or an unobserved task exception.
 | --- | --- | --- |
 | `message` | Rendered report | Environment + error + exception sections |
 | `applicationName` | Constant | `SimpleXisoDrive` |
-| `version` | Assembly metadata | `1.7.0` |
+| `version` | Assembly metadata | `1.8.0` |
 | `userInfo` | `Environment.UserName` | Windows account name |
 | `environment` | Runtime information | OS description and architecture |
 | `stackTrace` | Exception `ToString()` | Managed stack trace |
@@ -101,8 +101,8 @@ traffic, block the following hosts at your firewall or in `%SystemRoot%\System32
 When blocked:
 
 - launch statistics and update checks fail silently (Debug/Information logs only);
-- bug report submissions fail and the failure is written to `critical_error.log` next to the
-  executable;
+- bug report submissions fail and the failure is written to `critical_error.log` in the writable
+  data directory;
 - all mounting, browsing, and reading continue to work normally.
 
 No telemetry setting or configuration file exists; behaviour is fixed in the current version.
@@ -118,5 +118,8 @@ Diagnostic data also stays on your machine in:
 | `logs\simplexisodrive-YYYYMMDD.log` | 7 daily files |
 | `error.log` | Unbounded; delete manually |
 | `critical_error.log` | Unbounded; delete manually |
+
+These paths are next to the executable for portable builds, or in the per-user application-data
+directory for installed packages and AppImages (see [Services](Services)).
 
 Delete these files at any time to remove local diagnostic history.

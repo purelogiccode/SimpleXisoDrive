@@ -15,7 +15,7 @@ update checks. This page documents each one and where its output ends up.
 | --- | --- |
 | Minimum level | `Debug` |
 | Console sink | Output template `[{Timestamp:HH:mm:ss} {Level:u3}] {Message:lj}{NewLine}{Exception}`, color theme `None` |
-| File sink | `logs/simplexisodrive-.log` next to the executable, rolling daily, 7 files retained |
+| File sink | `logs/simplexisodrive-.log` in the writable data directory, rolling daily, 7 files retained |
 | File template | `{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] {Message:lj}{NewLine}{Exception}` |
 | Bug report sink | Attached for `Warning` and above |
 
@@ -30,7 +30,12 @@ failing to start.
 | `error.log` | Bug report blocks | Warning level and above, plus fatal exceptions |
 | `critical_error.log` | Plain text | Failures inside the logging/reporting pipeline itself |
 
-All paths are relative to the directory containing `SimpleXisoDrive.exe`.
+Portable builds keep these files next to the executable. When that directory is not writable -
+for example a `.deb`/`.rpm` installation under `/usr/bin` or an AppImage mount - they are written
+to the per-user application-data directory instead: `%LOCALAPPDATA%\SimpleXisoDrive` on Windows,
+`~/.local/share/SimpleXisoDrive` on Linux, or `~/Library/Application Support/SimpleXisoDrive` on
+macOS (`$XDG_DATA_HOME` is honoured). If no user directory is writable, the temporary directory is
+used as a last resort.
 
 ### Typical log entries
 

@@ -15,8 +15,9 @@ so their contents can be browsed in the file manager or copied with normal tools
 1. Install the **.NET 11.0 Runtime** (base runtime): <https://dotnet.microsoft.com/download/dotnet/11.0>.
 2. Install the mount driver for your platform: **Dokan** on Windows, **FUSE 3** on Linux,
    **macFUSE** on macOS (see the table below).
-3. Download and extract the archive for your OS and CPU from
-   <https://github.com/purelogiccode/SimpleXisoDrive/releases>.
+3. Download the package for your OS and CPU from
+   <https://github.com/purelogiccode/SimpleXisoDrive/releases>: Windows zip, Linux
+   AppImage/tar.gz/deb/rpm, or the macOS Apple-silicon dmg.
 
 The step-by-step guide is in [Installation](Installation); Linux/macOS specifics are in
 [Linux and macOS](Linux-and-macOS).
@@ -153,7 +154,9 @@ No. The console is the only user interface: it reports status and waits for an u
 
 ### Where are the logs?
 
-Next to the executable: `logs\`, `error.log`, and `critical_error.log`. See [Services](Services).
+Next to the executable for portable builds, or in the per-user application-data directory for
+installed packages and AppImages: `logs/`, `error.log`, and `critical_error.log`. See
+[Services](Services).
 
 ### Why .NET 11?
 
@@ -163,7 +166,7 @@ with C# 15. Self-contained builds remove the runtime prerequisite entirely.
 ### Does it run on Linux or macOS?
 
 Yes. Linux and macOS use a FUSE 3 backend (`libfuse3` on Linux, macFUSE on macOS) instead of Dokan,
-with native builds for x64 and ARM64. See [Linux and macOS](Linux-and-macOS) for prerequisites and
+with Linux x64/ARM64 and macOS Apple-silicon releases. See [Linux and macOS](Linux-and-macOS) for prerequisites and
 usage; drag-and-drop and drive letters are Windows-only.
 
 ### Why does an ISO that works elsewhere fail here?

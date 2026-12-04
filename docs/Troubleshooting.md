@@ -3,7 +3,9 @@
 This page lists error messages and symptoms, their causes, and how to resolve them.
 
 > **Diagnostics tip:** run with `--debug` for verbose mount-driver output, and inspect the files in
-> `logs/`, `error.log`, and `critical_error.log` next to the executable. See [Services](Services).
+> `logs/`, `error.log`, and `critical_error.log` in the writable data directory (next to the
+> executable for portable builds, or the per-user application-data directory for installed
+> packages/AppImages). See [Services](Services).
 
 ---
 
@@ -319,7 +321,7 @@ Include:
 
 1. The exact command line used (redact personal paths if desired).
 2. The complete console output.
-3. The newest file in `logs\`.
+3. The newest file in the `logs/` data directory.
 4. `error.log` (and `critical_error.log` if present).
 5. The image size and how it was produced (dump tool, format variant, and for `.zar`/`.chd` the packer/encoder used, including the codec).
 

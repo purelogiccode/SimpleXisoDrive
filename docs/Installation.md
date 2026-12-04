@@ -10,7 +10,7 @@ For Linux/macOS usage details see [Linux and macOS](Linux-and-macOS).
 
 | Requirement | Details |
 | --- | --- |
-| Operating system | Windows 10 or 11 (x64/ARM64), Linux (x64/ARM64), macOS (Intel/Apple silicon) |
+| Operating system | Windows 10 or 11 (x64/ARM64), Linux (x64/ARM64), macOS Apple silicon (Intel builds from source) |
 | Runtime | .NET 11.0 Runtime (base runtime; self-contained builds bundle it) |
 | Mount driver | Windows: Dokan 2.1.0 or newer; Linux: FUSE 3 (`libfuse3` plus the `fuse3` tools); macOS: macFUSE |
 | Privileges | Windows drive-letter mounts are most reliable elevated; Linux FUSE does not need `sudo`; macOS requires allowing the macFUSE system extension |
@@ -111,28 +111,62 @@ xattr -d com.apple.quarantine SimpleXisoDrive
 
 ## Step 3 - Install SimpleXisoDrive
 
-SimpleXisoDrive is a portable application; there is no installer and no registry footprint.
+Download the package for your platform and architecture from
+<https://github.com/purelogiccode/SimpleXisoDrive/releases>:
 
-1. Download the release archive for your platform and architecture from
-   <https://github.com/purelogiccode/SimpleXisoDrive/releases>:
+| Platform | Package | Typical devices |
+| --- | --- | --- |
+| Windows x86-64 | `release_<version>_win-x64.zip` | Most desktops and laptops |
+| Windows on ARM | `release_<version>_win-arm64.zip` | Surface Pro X, Snapdragon-based laptops |
+| Linux x86-64 | `release_<version>_linux-x64.AppImage`, `.tar.gz`, `.deb`, `.rpm` | Most distributions |
+| Linux ARM64 | `release_<version>_linux-arm64.AppImage`, `.tar.gz`, `.deb`, `.rpm` | Raspberry Pi 4/5 (64-bit), ARM servers |
+| macOS Apple silicon | `release_<version>_osx-arm64.dmg` | M-series Macs |
 
-   | Archive suffix | Platform | Typical devices |
-   | --- | --- | --- |
-   | `win-x64` | Windows x86-64 | Most desktops and laptops |
-   | `win-arm64` | Windows on ARM | Surface Pro X, Snapdragon-based laptops |
-   | `linux-x64` | Linux x86-64 | Most distributions |
-   | `linux-arm64` | Linux on ARM | Raspberry Pi 4/5 (64-bit), ARM servers |
-   | `osx-x64` | macOS Intel | Intel Macs |
-   | `osx-arm64` | macOS Apple silicon | M-series Macs |
+### Windows and Linux archives
 
-2. Extract the archive to a folder of your choice, for example `C:\Tools\SimpleXisoDrive` or
-   `~/opt/simplexisodrive`. Each archive contains the single-file executable plus `ReadMe.md`,
-   `LICENSE.txt` and `WhatsNew.md`.
-3. On Linux and macOS the executable bit is already set. On Windows, optionally create a desktop
-   shortcut to `SimpleXisoDrive.exe`.
+- **Windows:** extract the zip to a folder of your choice, for example `C:\Tools\SimpleXisoDrive`,
+  and run `SimpleXisoDrive.exe`. Each zip contains the single-file executable plus `ReadMe.md`,
+  `LICENSE.txt` and `WhatsNew.md`.
+- **Linux tar.gz:** extract it to a folder such as `~/opt/simplexisodrive`; the executable bit is
+  already set. Each archive contains the single-file executable plus the documentation.
 
 > **Tip:** Do not extract the Windows application directly into `C:\Program Files` if you intend
-> to run it without administrator rights; the application writes log files next to the executable.
+> to run it without administrator rights. Logs are written next to the executable when that folder
+> is writable; otherwise they go to `%LOCALAPPDATA%\SimpleXisoDrive`.
+
+### Linux packages
+
+The `.deb` and `.rpm` packages install `SimpleXisoDrive` to `/usr/bin` and documentation to
+`/usr/share/doc/simplexisodrive`:
+
+```shell
+# Debian / Ubuntu
+sudo apt install ./release_<version>_linux-x64.deb
+
+# Fedora / RHEL
+sudo dnf install ./release_<version>_linux-x64.rpm
+```
+
+The AppImage is portable and needs no installation:
+
+```shell
+chmod +x release_<version>_linux-x64.AppImage
+./release_<version>_linux-x64.AppImage --help
+```
+
+Both package types depend on FUSE 3 (`libfuse3-3` or `fuse3-libs`) and recommend the .NET 11
+runtime. Install the runtime first if it is not already available.
+
+### macOS Apple silicon
+
+Open the dmg and copy or run `SimpleXisoDrive` from Terminal. The download is unsigned; if macOS
+quarantines it, remove the attribute:
+
+```shell
+xattr -d com.apple.quarantine SimpleXisoDrive
+```
+
+macOS Intel builds are no longer published. Build the `osx-x64` target from source if you need one.
 
 ---
 
@@ -173,9 +207,11 @@ See [Linux and macOS](Linux-and-macOS) for the full platform guide.
 ## Upgrading
 
 1. Close any running instance of SimpleXisoDrive (press a key or `Ctrl+C` to unmount first).
-2. Replace the application files with the new release. Your `logs`, `error.log`, and
-   `critical_error.log` files can be deleted or kept; they are not configuration.
-3. Optionally delete `logs/` to start a clean log history.
+2. Replace the application files with the new release, or upgrade the package with
+   `sudo apt upgrade simplexisodrive` / `sudo dnf upgrade simplexisodrive`.
+3. Your `logs`, `error.log`, and `critical_error.log` files can be deleted or kept; they are not
+   configuration. They live next to the executable in portable builds, or in the per-user
+   application-data directory for installed packages and AppImages.
 
 The application checks GitHub for newer releases on every start and offers to open the release
 page in your default browser. See [Services](Services) for details.
@@ -185,12 +221,16 @@ page in your default browser. See [Services](Services) for details.
 ## Uninstalling
 
 1. Unmount any active volumes (press a key in the console window, or press `Ctrl+C`).
-2. Delete the application folder.
-3. Windows only: uninstall Dokan through **Windows Settings > Apps** if no other software uses it.
+2. Portable builds: delete the application folder. Debian/Ubuntu: `sudo apt remove simplexisodrive`.
+   Fedora/RHEL: `sudo dnf remove simplexisodrive`.
+3. Optionally delete the per-user data directory (`%LOCALAPPDATA%\SimpleXisoDrive`,
+   `~/.local/share/SimpleXisoDrive`, or `~/Library/Application Support/SimpleXisoDrive`) to remove
+   logs and local error reports.
+4. Windows only: uninstall Dokan through **Windows Settings > Apps** if no other software uses it.
    The Linux FUSE packages and macFUSE are usually left installed because other software uses them.
 
-No files outside the application folder are created, aside from logs written next to the
-executable and temporary files used by the .NET runtime.
+No configuration is stored; the only files outside the application/package are logs, local error
+reports and temporary files used by the .NET runtime.
 
 ---
 

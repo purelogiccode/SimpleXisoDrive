@@ -87,6 +87,7 @@ flowchart TD
 
 | Service | Responsibility |
 | --- | --- |
+| `AppPaths` | Resolves the writable data directory for logs; falls back from the executable folder to per-user application data when the install location is read-only. |
 | `LoggingSetup` | Builds the global Serilog logger (console + rolling file + bug report sink). |
 | `ApiKeyProvider` | Decrypts the double-encrypted API key once at startup for the bug report and stats services. |
 | `BugReport` | Builds bug reports, writes `error.log`, sends reports to the remote API, writes `critical_error.log` as a last resort. |

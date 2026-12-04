@@ -11,7 +11,7 @@ on:
         required: true
         type: string
 
-# The tag run creates the GitHub release with the packaged zips.
+# The tag run creates the GitHub release with the packaged artifacts.
 permissions:
   contents: write
 
@@ -90,26 +90,27 @@ jobs:
         include:
           - rid: win-x64
             os: windows-latest
+            kind: windows
             project: SimpleXisoDrive/SimpleXisoDrive.csproj
             binary: SimpleXisoDrive.exe
           - rid: win-arm64
             os: windows-latest
+            kind: windows
             project: SimpleXisoDrive/SimpleXisoDrive.csproj
             binary: SimpleXisoDrive.exe
           - rid: linux-x64
-            os: ubuntu-latest
+            os: ubuntu-24.04
+            kind: linux
             project: SimpleXisoDrive.Unix/SimpleXisoDrive.Unix.csproj
             binary: SimpleXisoDrive
           - rid: linux-arm64
-            os: ubuntu-latest
-            project: SimpleXisoDrive.Unix/SimpleXisoDrive.Unix.csproj
-            binary: SimpleXisoDrive
-          - rid: osx-x64
-            os: macos-latest
+            os: ubuntu-24.04-arm
+            kind: linux
             project: SimpleXisoDrive.Unix/SimpleXisoDrive.Unix.csproj
             binary: SimpleXisoDrive
           - rid: osx-arm64
-            os: macos-latest
+            os: macos-15
+            kind: macos
             project: SimpleXisoDrive.Unix/SimpleXisoDrive.Unix.csproj
             binary: SimpleXisoDrive
     steps:
@@ -125,8 +126,8 @@ jobs:
             global.json
 
       - name: Publish
-        # Framework-dependent single-file executable, matching the local release
-        # bundles: one executable per zip, no runtime included.
+        # Framework-dependent single-file executable: one binary per package,
+        # with no .NET runtime included.
         run: >-
           dotnet publish ${{ matrix.project }}
           --configuration Release
@@ -135,54 +136,47 @@ jobs:
           -p:PublishSingleFile=true
           --output publish/${{ matrix.rid }}
 
-      - name: Package release zip
-        # Each zip contains the single-file executable plus ReadMe.md,
-        # WhatsNew.md and LICENSE.txt, matching the local release bundles.
-        # Built with the .NET ZipArchive API (portable across the runner OSes)
-        # so the Unix executable mode can be stored explicitly.
+      - name: Package Windows zip
+        if: matrix.kind == 'windows'
         shell: pwsh
+        run: >-
+          ./scripts/package-windows.ps1
+          -Version "${{ needs.verify.outputs.version }}"
+          -Rid "${{ matrix.rid }}"
+          -BinaryPath "publish/${{ matrix.rid }}/${{ matrix.binary }}"
+          -OutputDirectory .
+
+      - name: Install Linux packaging tools
+        if: matrix.kind == 'linux'
+        shell: bash
         run: |
-          $zip = "release_${{ needs.verify.outputs.version }}_${{ matrix.rid }}.zip"
-          $staging = "bundle/${{ matrix.rid }}"
-          New-Item -ItemType Directory -Path $staging -Force | Out-Null
-          Copy-Item -LiteralPath "publish/${{ matrix.rid }}/${{ matrix.binary }}" -Destination $staging
-          Copy-Item -LiteralPath ReadMe.md, WhatsNew.md, LICENSE.txt -Destination $staging
+          sudo apt-get update
+          sudo apt-get install --yes rpm desktop-file-utils
 
-          Add-Type -AssemblyName System.IO.Compression
-          Add-Type -AssemblyName System.IO.Compression.FileSystem
-          $archive = [System.IO.Compression.ZipFile]::Open($zip, [System.IO.Compression.ZipArchiveMode]::Create)
-          try {
-            foreach ($file in Get-ChildItem -LiteralPath $staging -File) {
-              $entry = $archive.CreateEntry($file.Name, [System.IO.Compression.CompressionLevel]::Optimal)
-              $entry.LastWriteTime = $file.LastWriteTime
-              if (-not $IsWindows) {
-                # 0o100755 for the executable, 0o100644 for the documentation.
-                $entry.ExternalAttributes = if ($file.Name -eq '${{ matrix.binary }}') { 0x81ED0000 } else { 0x81A40000 }
-              }
+      - name: Package Linux formats
+        if: matrix.kind == 'linux'
+        shell: bash
+        run: >-
+          ./scripts/package-linux.sh
+          "${{ needs.verify.outputs.version }}"
+          "${{ matrix.rid }}"
+          "publish/${{ matrix.rid }}/${{ matrix.binary }}"
+          .
 
-              $source = [System.IO.File]::OpenRead($file.FullName)
-              try {
-                $target = $entry.Open()
-                try {
-                  $source.CopyTo($target)
-                } finally {
-                  $target.Dispose()
-                }
-              } finally {
-                $source.Dispose()
-              }
-            }
-          } finally {
-            $archive.Dispose()
-          }
+      - name: Package macOS dmg
+        if: matrix.kind == 'macos'
+        shell: bash
+        run: >-
+          ./scripts/package-macos.sh
+          "${{ needs.verify.outputs.version }}"
+          "publish/${{ matrix.rid }}/${{ matrix.binary }}"
+          .
 
-          Get-Item -LiteralPath $zip | Select-Object Name, Length
-
-      - name: Upload package
+      - name: Upload packages
         uses: actions/upload-artifact@v7
         with:
           name: release-${{ matrix.rid }}
-          path: release_*.zip
+          path: release_*
           if-no-files-found: error
 
   github-release:
@@ -243,13 +237,24 @@ jobs:
 
           ## Downloads
 
-          | Bundle | Platform |
+          | Platform | Packages |
           | --- | --- |
-          | `release_{VERSION}_win-x64.zip`, `release_{VERSION}_win-arm64.zip` | Windows x64 / ARM64 (Dokan) |
-          | `release_{VERSION}_linux-x64.zip`, `release_{VERSION}_linux-arm64.zip` | Linux x64 / ARM64 (FUSE 3) |
-          | `release_{VERSION}_osx-x64.zip`, `release_{VERSION}_osx-arm64.zip` | macOS Intel / Apple silicon (macFUSE) |
+          | Windows x64 | `release_{VERSION}_win-x64.zip` |
+          | Windows ARM64 | `release_{VERSION}_win-arm64.zip` |
+          | Linux x64 | `release_{VERSION}_linux-x64.AppImage`, `.deb`, `.rpm`, `.tar.gz` |
+          | Linux ARM64 | `release_{VERSION}_linux-arm64.AppImage`, `.deb`, `.rpm`, `.tar.gz` |
+          | macOS Apple silicon | `release_{VERSION}_osx-arm64.dmg` |
 
-          Each zip contains the single-file executable plus `ReadMe.md`, `LICENSE.txt` and `WhatsNew.md`. On Linux and macOS the executable bit is already set, so extract and run `./SimpleXisoDrive`. On Windows run `SimpleXisoDrive.exe`.
+          The Windows zip, Linux tar.gz and Linux packages contain the framework-dependent single-file executable plus `ReadMe.md`, `LICENSE.txt` and `WhatsNew.md`.
+
+          - **Windows:** extract the zip and run `SimpleXisoDrive.exe`.
+          - **Linux AppImage:** `chmod +x release_{VERSION}_linux-*.AppImage` and run it.
+          - **Debian/Ubuntu:** `sudo apt install ./release_{VERSION}_linux-*.deb`.
+          - **Fedora/RHEL:** `sudo dnf install ./release_{VERSION}_linux-*.rpm`.
+          - **Linux tar.gz:** extract and run `./SimpleXisoDrive`.
+          - **macOS:** open the dmg and use the executable from Terminal. If Gatekeeper quarantines it, run `xattr -d com.apple.quarantine SimpleXisoDrive`.
+
+          macOS Intel builds are no longer published; build from source if needed.
           '@
 
           $template = $template.Replace('{VERSION}', $env:VERSION)
@@ -280,4 +285,4 @@ jobs:
           --repo "${GITHUB_REPOSITORY}"
           --title "SimpleXisoDrive ${VERSION}"
           --notes-file release-notes.md
-          assets/release_*.zip
+          assets/release_*

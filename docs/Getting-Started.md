@@ -220,15 +220,16 @@ Double-clicking the batch file mounts the image; pressing `Ctrl+C` in its consol
 
 ## Where the application writes data
 
-All files are created next to the executable unless noted otherwise:
+Portable builds keep these files next to the executable. Installed packages and AppImage builds use
+the per-user application-data directory instead when the installation directory is read-only:
 
 | Path | Contents |
 | --- | --- |
-| `logs\simplexisodrive-YYYYMMDD.log` | Rolling Serilog file log (7 days retained) |
+| `logs/simplexisodrive-YYYYMMDD.log` | Rolling Serilog file log (7 days retained) |
 | `error.log` | Local bug report log (Warning level and above) |
 | `critical_error.log` | Fallback log for failures in the logging pipeline itself |
 
-See [Services](Services) for the exact logging configuration and
+See [Services](Services) for the exact locations and logging configuration, and
 [Privacy and Networking](Privacy-and-Networking) for what is transmitted off the machine.
 
 ---

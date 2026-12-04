@@ -1,3 +1,39 @@
+# What's New in 1.8.0 (since 1.7.0)
+
+Prepared for the `release_1.8.0` tag. All downloads are framework-dependent and require the .NET
+11.0 Runtime plus the platform mount driver.
+
+## Linux packages
+
+- **AppImage, `.tar.gz`, `.deb` and `.rpm`.** Linux x64 and ARM64 builds are now published in all
+  four formats. The AppImage is self-contained as an AppImage (the .NET runtime is still required)
+  and includes a desktop entry and icon; the `.deb`/`.rpm` install `SimpleXisoDrive` under
+  `/usr/bin` with documentation.
+- **Native packaging.** Linux packages are built on native x64 and ARM64 runners so AppImage
+  runtimes and RPM architecture metadata are correct.
+- **Installer dependencies.** The `.deb` declares `libfuse3-3`; the `.rpm` declares `fuse3-libs`.
+  Both recommend the .NET 11 runtime.
+
+## macOS packaging
+
+- **Apple-silicon `.dmg`.** macOS releases now ship as a single `osx-arm64.dmg` for Apple silicon.
+  macOS Intel builds are no longer published; build from source if needed.
+
+## Windows packaging
+
+- **Unchanged zip layout.** Windows x64 and ARM64 releases remain portable `.zip` archives with the
+  single-file executable and documentation.
+
+## Release engineering
+
+- **Native release matrix.** Windows packages build on Windows, Linux packages build on native
+  Ubuntu x64/ARM64 runners, and the macOS dmg builds on an Apple-silicon runner.
+- **Writable log fallback.** Installed packages and AppImages write logs and local error reports to
+  the per-user application-data directory when the executable folder is read-only; portable builds
+  keep writing next to the executable.
+- **Dependency and test state.** The 1.7.0 platform and Dokan fixes remain in place. The app suite
+  is **448 tests** (414 core + 34 Unix) on .NET 11.
+
 # What's New in 1.7.0 (since 1.6.0)
 
 Prepared for the `release_1.7.0` tag. Framework-dependent `win-x64`/`win-arm64`,

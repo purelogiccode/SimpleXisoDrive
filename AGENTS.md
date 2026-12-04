@@ -18,23 +18,24 @@ It is the source of truth for the release routine; `docs/Building.md` links here
 | FUSE library | External NuGet package **`LibFuseSharp`** (`net8.0;net9.0;net10.0`, MIT); source repo `C:\Users\HomePC\Dropbox\source\repos\CSharp_LibFuseSharp` |
 | Tests | `SimpleXisoDrive.Tests` (Windows/core) and `SimpleXisoDrive.Unix.Tests` (Unix front end); library tests live in `CSharp_LibFuseSharp` |
 | Docs source | `docs/` (published to GitHub Pages **and** the GitHub wiki) |
-| Local bundles | `SimpleXisoDrive/bin/Release/release_<version>_<rid>.zip` |
+| Local bundles | `SimpleXisoDrive/bin/Release/` (Windows zips; other formats are built by CI) |
 | Solution | `CSharp_SimpleXisoDrive.sln` |
 | .NET SDK | 11.0.x (`global.json` pins 11.0.0 with `rollForward: latestMajor`) |
 
-Runtime identifiers: `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`.
+Release targets: `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-arm64` (macOS Intel can be
+built from source but is not released).
 
 ---
 
 ## 2. Golden rules
 
 1. **Never delete anything in `SimpleXisoDrive/bin/Release/`.** It contains historical release
-   bundles. Add new zips; never clean the folder.
+   bundles. Add new packages; never clean the folder.
 2. **Bundles are framework-dependent.** Always publish with `--self-contained false
    -p:PublishSingleFile=true`. Do not embed the .NET runtime.
 3. **Never change the release tag or asset naming scheme.** The update checker parses
    `release_<major>.<minor>.<patch>` and the workflow publishes
-   `release_<version>_<rid>.zip`.
+   `release_<version>_<rid>.<ext>` (`.zip`, `.AppImage`, `.tar.gz`, `.deb`, `.rpm`, `.dmg`).
 4. **Tag only after the version commit is pushed to `master`.**
 5. **Do not edit wiki pages directly.** `docs/` is the source of truth; `wiki.yml` overwrites the
    wiki on every docs change.
@@ -62,9 +63,11 @@ version bump + docs commit ──push──> master
 
 git tag release_X.Y.Z ──push──> release.yml
         ├─ verify       tag matches <AssemblyVersion>; build + tests
-        ├─ package      6 zips: win/linux/osx × x64/arm64
+        ├─ package      win-x64/win-arm64 zips
+        │               linux-x64/linux-arm64 AppImage + tar.gz + deb + rpm
+        │               osx-arm64 dmg
         └─ github-release (tags only)
-                         creates GitHub release with the 6 zips
+                         creates GitHub release with all packages
 ```
 
 Key points:
@@ -73,9 +76,10 @@ Key points:
   (version input).
 - The `verify` job reads `<AssemblyVersion>` from
   `SimpleXisoDrive/SimpleXisoDrive.csproj`; the tag must match exactly.
-- Each zip contains the single-file executable **plus** `ReadMe.md`, `WhatsNew.md` and
-  `LICENSE.txt`.
-- On Linux/macOS zips the executable bit is set by the workflow.
+- Windows/Linux archives contain the single-file executable **plus** `ReadMe.md`,
+  `WhatsNew.md` and `LICENSE.txt`; the deb/rpm packages install them under `/usr/share/doc`.
+- Linux packages are built on native x64/ARM64 runners; the macOS dmg is built on Apple silicon.
+  macOS Intel is not released.
 - The GitHub release body is built from the matching `# What's New in X.Y.Z` section in
   `WhatsNew.md`.
 
@@ -169,9 +173,9 @@ The Windows `AssemblyVersion` is the one enforced by `release.yml`.
 Add a new section at the **top**, exactly in this form (the release workflow searches for it):
 
 ```markdown
-# What's New in 1.7.0 (since 1.6.0)
+# What's New in 1.8.0 (since 1.7.0)
 
-Prepared for the `release_1.7.0` tag. Framework-dependent ... require the .NET 11.0 Runtime ...
+Prepared for the `release_1.8.0` tag. Framework-dependent ... require the .NET 11.0 Runtime ...
 
 ## <group>
 
@@ -218,11 +222,11 @@ Maintainers may add badges, but do not remove existing ones.
 
 ---
 
-## 9. Step 5 — produce local bundles (do not delete old ones)
+## 9. Step 5 — produce local Windows bundles (do not delete old ones)
 
-Publish all six runtimes to a staging folder, then zip into
-`SimpleXisoDrive/bin/Release/`. The script below mirrors `release.yml`, including the Unix
-executable bit. It reads the version from the Windows project so it cannot drift.
+Linux packages (`.AppImage`, `.tar.gz`, `.deb`, `.rpm`) and the macOS `.dmg` are built by
+`release.yml` on native runners; they are not produced locally on Windows. Build the Windows zips
+locally into `SimpleXisoDrive/bin/Release/`:
 
 ```powershell
 $ErrorActionPreference = 'Stop'
@@ -232,75 +236,34 @@ Set-Location $root
 [xml]$project = Get-Content -LiteralPath 'SimpleXisoDrive/SimpleXisoDrive.csproj'
 $version = ($project.Project.PropertyGroup.AssemblyVersion | Select-Object -First 1).Trim()
 
-$targets = @(
-    @{ Rid = 'win-x64';     Project = 'SimpleXisoDrive/SimpleXisoDrive.csproj';           Binary = 'SimpleXisoDrive.exe' },
-    @{ Rid = 'win-arm64';   Project = 'SimpleXisoDrive/SimpleXisoDrive.csproj';           Binary = 'SimpleXisoDrive.exe' },
-    @{ Rid = 'linux-x64';   Project = 'SimpleXisoDrive.Unix/SimpleXisoDrive.Unix.csproj'; Binary = 'SimpleXisoDrive' },
-    @{ Rid = 'linux-arm64'; Project = 'SimpleXisoDrive.Unix/SimpleXisoDrive.Unix.csproj'; Binary = 'SimpleXisoDrive' },
-    @{ Rid = 'osx-x64';     Project = 'SimpleXisoDrive.Unix/SimpleXisoDrive.Unix.csproj'; Binary = 'SimpleXisoDrive' },
-    @{ Rid = 'osx-arm64';   Project = 'SimpleXisoDrive.Unix/SimpleXisoDrive.Unix.csproj'; Binary = 'SimpleXisoDrive' }
-)
-
-Add-Type -AssemblyName System.IO.Compression
-Add-Type -AssemblyName System.IO.Compression.FileSystem
-
-foreach ($target in $targets) {
-    $publish = "artifacts/release/$version/$($target.Rid)"
-    $bundle  = "artifacts/bundle/$version/$($target.Rid)"
-    $zip     = "SimpleXisoDrive/bin/Release/release_${version}_$($target.Rid).zip"
-
-    dotnet publish $target.Project --configuration Release --runtime $target.Rid `
+foreach ($rid in 'win-x64', 'win-arm64') {
+    $publish = "artifacts/release/$version/$rid"
+    dotnet publish SimpleXisoDrive/SimpleXisoDrive.csproj --configuration Release --runtime $rid `
         --self-contained false -p:PublishSingleFile=true --output $publish
-
-    Remove-Item -LiteralPath $bundle -Recurse -Force -ErrorAction SilentlyContinue
-    New-Item -ItemType Directory -Path $bundle -Force | Out-Null
-    Copy-Item -LiteralPath "$publish/$($target.Binary)" -Destination $bundle
-    Copy-Item -LiteralPath ReadMe.md, WhatsNew.md, LICENSE.txt -Destination $bundle
-
-    # Only overwrite this version's zip; never clear the release folder.
-    Remove-Item -LiteralPath $zip -Force -ErrorAction SilentlyContinue
-    $archive = [System.IO.Compression.ZipFile]::Open($zip, [System.IO.Compression.ZipArchiveMode]::Create)
-    try {
-        foreach ($file in Get-ChildItem -LiteralPath $bundle -File) {
-            $entry = $archive.CreateEntry($file.Name, [System.IO.Compression.CompressionLevel]::Optimal)
-            $entry.LastWriteTime = $file.LastWriteTime
-            if ($target.Rid -like 'linux-*' -or $target.Rid -like 'osx-*') {
-                # 0o100755 for the executable, 0o100644 for the documentation.
-                $entry.ExternalAttributes =
-                    if ($file.Name -eq $target.Binary) { 0x81ED0000 } else { 0x81A40000 }
-            }
-            $source = [System.IO.File]::OpenRead($file.FullName)
-            try {
-                $targetStream = $entry.Open()
-                try { $source.CopyTo($targetStream) } finally { $targetStream.Dispose() }
-            } finally { $source.Dispose() }
-        }
-    } finally { $archive.Dispose() }
-
-    Write-Host "Created $zip"
+    ./scripts/package-windows.ps1 -Version $version -Rid $rid `
+        -BinaryPath "$publish/SimpleXisoDrive.exe" -OutputDirectory SimpleXisoDrive/bin/Release
 }
 ```
 
-Verify every bundle:
+Verify each Windows zip:
 
 ```powershell
-$version = '1.5.2'
-foreach ($rid in 'win-x64','win-arm64','linux-x64','linux-arm64','osx-x64','osx-arm64') {
+$version = '1.8.0'
+foreach ($rid in 'win-x64', 'win-arm64') {
     $zip = "SimpleXisoDrive/bin/Release/release_${version}_$rid.zip"
     $names = tar -tf $zip
     if ($names.Count -ne 4) { throw "$zip has $($names.Count) entries, expected 4" }
-    foreach ($required in 'ReadMe.md','WhatsNew.md','LICENSE.txt') {
+    foreach ($required in 'ReadMe.md', 'WhatsNew.md', 'LICENSE.txt', 'SimpleXisoDrive.exe') {
         if ($names -notcontains $required) { throw "$zip is missing $required" }
     }
-    $binary = if ($rid -like 'win-*') { 'SimpleXisoDrive.exe' } else { 'SimpleXisoDrive' }
-    if ($names -notcontains $binary) { throw "$zip is missing $binary" }
     Write-Host "OK $zip"
 }
 ```
 
-Expected per zip: exactly **one executable + `ReadMe.md` + `WhatsNew.md` + `LICENSE.txt`**.
-The executable must be a single file and must not contain the .NET runtime
-(`--self-contained false`).
+The Windows zip contains exactly the single-file executable + `ReadMe.md` + `WhatsNew.md` +
+`LICENSE.txt`; the executable must not contain the .NET runtime (`--self-contained false`).
+Linux/macOS package scripts are `scripts/package-linux.sh` and `scripts/package-macos.sh`; they
+refuse to run on the wrong host architecture.
 
 ---
 
@@ -308,7 +271,7 @@ The executable must be a single file and must not contain the .NET runtime
 
 ```powershell
 git add -A
-git commit -m "release: prepare 1.5.2"
+git commit -m "release: prepare 1.8.0"
 git push origin master
 ```
 
@@ -327,7 +290,7 @@ If CI fails, fix and push again; do not tag a red commit.
 ## 11. Step 7 — tag and deploy (CI)
 
 ```powershell
-$version = '1.5.2'
+$version = '1.8.0'
 git tag "release_$version"
 git push origin "release_$version"
 ```
@@ -342,16 +305,17 @@ gh run watch $run --exit-status
 The workflow:
 
 1. **verify** — validates `release_<version>` against `<AssemblyVersion>`, builds and tests.
-2. **package** — publishes and zips all six RIDs on their native OSes.
-3. **github-release** — creates the release with the six zips and the `WhatsNew.md` body.
+2. **package** — builds Windows zips, Linux AppImage/tar.gz/deb/rpm packages and the macOS dmg on
+   native runners.
+3. **github-release** — creates the release with all packages and the `WhatsNew.md` body.
 
 Manual packaging without publishing (for inspection only):
 
 ```powershell
-gh workflow run release.yml -f version=1.5.2
+gh workflow run release.yml -f version=1.8.0
 ```
 
-A manual run uploads the six zips as workflow artifacts and **does not** create a GitHub release.
+A manual run uploads all packages as workflow artifacts and **does not** create a GitHub release.
 
 ---
 
@@ -444,17 +408,20 @@ Never reuse a published version. Current `LibFuseSharp` release: **1.0.1**. The 
 ## 12. Step 8 — post-release verification
 
 ```powershell
-gh release view "release_1.5.2" --json tagName,name,assets `
+gh release view "release_1.8.0" --json tagName,name,assets `
     --jq '{tag:.tagName, name:.name, assets:[.assets[].name] | sort}'
 ```
 
 Required result:
 
-- tag is `release_1.5.2`;
-- exactly six assets:
-  `release_1.5.2_linux-arm64.zip`, `release_1.5.2_linux-x64.zip`,
-  `release_1.5.2_osx-arm64.zip`, `release_1.5.2_osx-x64.zip`,
-  `release_1.5.2_win-arm64.zip`, `release_1.5.2_win-x64.zip`.
+- tag is `release_1.8.0`;
+- exactly eleven assets:
+  `release_1.8.0_linux-arm64.AppImage`, `release_1.8.0_linux-arm64.deb`,
+  `release_1.8.0_linux-arm64.rpm`, `release_1.8.0_linux-arm64.tar.gz`,
+  `release_1.8.0_linux-x64.AppImage`, `release_1.8.0_linux-x64.deb`,
+  `release_1.8.0_linux-x64.rpm`, `release_1.8.0_linux-x64.tar.gz`,
+  `release_1.8.0_osx-arm64.dmg`, `release_1.8.0_win-arm64.zip`,
+  `release_1.8.0_win-x64.zip`.
 
 Also confirm:
 
@@ -463,8 +430,8 @@ Also confirm:
 - The wiki Home and `_Sidebar.md` were refreshed (do not edit them manually).
 - `SECURITY.md` is detected (Security tab → policy).
 - No new Dependabot, CodeQL or secret-scanning alerts.
-- The update checker will parse `release_1.5.2` as `1.5.2`. To test locally, run an older 1.5.1
-  build on an interactive console: it should offer `1.5.2`.
+- The update checker will parse `release_1.8.0` as `1.8.0`. To test locally, run an older build on
+  an interactive console: it should offer `1.8.0`.
 
 ---
 
@@ -537,6 +504,9 @@ plan.
 | `.github/workflows/pages.yml` | Deploy `docs/` to GitHub Pages. |
 | `.github/workflows/wiki.yml` | Mirror `docs/` into the wiki. |
 | `.github/sync-wiki.ps1` | Wiki regeneration script used by `wiki.yml`. |
+| `scripts/package-windows.ps1` | Windows zip packager used locally and by `release.yml`. |
+| `scripts/package-linux.sh` | AppImage/tar.gz/deb/rpm packager for native Linux runners. |
+| `scripts/package-macos.sh` | Apple-silicon dmg packager. |
 | `WhatsNew.md` | Release notes source; the release body is extracted from it. |
 | `ReadMe.md` | Main badges, quick start, docs index, security and release links. |
 | `SECURITY.md` | Vulnerability disclosure policy. |
@@ -564,8 +534,8 @@ plan.
 - [ ] `docs/Release-History.md`, `Home.md`, `Building.md`, `Testing.md`, `Contributing.md`,
       `Privacy-and-Networking.md` updated.
 - [ ] `_Sidebar.md` and `_data/navigation.yml` in sync.
-- [ ] Six local zips exist in `SimpleXisoDrive/bin/Release/`, each with 4 entries.
+- [ ] Local Windows zips exist in `SimpleXisoDrive/bin/Release/`, each with 4 entries.
 - [ ] `ci.yml` green on the release commit.
 - [ ] Tag `release_X.Y.Z` pushed; `release.yml` green.
-- [ ] GitHub release has exactly six assets.
+- [ ] GitHub release has exactly eleven assets (Windows/Linux/macOS packages).
 - [ ] Pages and wiki reflect the new docs; update checker sees `X.Y.Z`.

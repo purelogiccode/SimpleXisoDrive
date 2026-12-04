@@ -82,7 +82,8 @@ Build output defaults to `SimpleXisoDrive/bin/<Configuration>/net11.0-windows/`.
 
 ## Publishing standalone builds
 
-The project targets Windows x64/ARM64 and Linux/macOS x64/ARM64. Publish with a runtime identifier:
+The source builds for Windows x64/ARM64, Linux x64/ARM64 and macOS x64/ARM64; releases ship Windows
+x64/ARM64 zips, Linux x64/ARM64 packages and an Apple-silicon dmg. Publish with a runtime identifier:
 
 ```shell
 # Framework-dependent (requires .NET 11 Runtime installed)
@@ -115,38 +116,32 @@ Library source, tests and packing instructions are in
 <https://github.com/purelogiccode/LibFuseSharp>. The app pins the package version in
 `SimpleXisoDrive.Unix/SimpleXisoDrive.Unix.csproj`.
 
-Release bundles use the **framework-dependent single-file** publish — one executable per bundle
-(no runtime included, hence the .NET 11 Runtime prerequisite) plus `ReadMe.md`, `WhatsNew.md` and
-`LICENSE.txt`:
+Release packages use the **framework-dependent single-file** publish and require the .NET 11
+Runtime. Windows and Linux archives also contain `ReadMe.md`, `WhatsNew.md` and `LICENSE.txt`.
+
+Windows zips can be built locally with the helper script:
 
 ```powershell
-$version = '1.7.0'
-$targets = @(
-    @{ Rid = 'win-x64';     Project = 'SimpleXisoDrive/SimpleXisoDrive.csproj';         Binary = 'SimpleXisoDrive.exe' },
-    @{ Rid = 'win-arm64';   Project = 'SimpleXisoDrive/SimpleXisoDrive.csproj';         Binary = 'SimpleXisoDrive.exe' },
-    @{ Rid = 'linux-x64';   Project = 'SimpleXisoDrive.Unix/SimpleXisoDrive.Unix.csproj'; Binary = 'SimpleXisoDrive' },
-    @{ Rid = 'linux-arm64'; Project = 'SimpleXisoDrive.Unix/SimpleXisoDrive.Unix.csproj'; Binary = 'SimpleXisoDrive' },
-    @{ Rid = 'osx-x64';     Project = 'SimpleXisoDrive.Unix/SimpleXisoDrive.Unix.csproj'; Binary = 'SimpleXisoDrive' },
-    @{ Rid = 'osx-arm64';   Project = 'SimpleXisoDrive.Unix/SimpleXisoDrive.Unix.csproj'; Binary = 'SimpleXisoDrive' }
-)
-
-foreach ($target in $targets) {
-    $publish = "artifacts/$version/$($target.Rid)"
-    $bundle = "artifacts/bundle/$($target.Rid)"
-    dotnet publish $target.Project -c Release -r $target.Rid --self-contained false `
-        -p:PublishSingleFile=true -o $publish
-    New-Item -ItemType Directory -Force $bundle | Out-Null
-    Copy-Item "$publish/$($target.Binary)" $bundle
-    Copy-Item ReadMe.md, WhatsNew.md, LICENSE.txt $bundle
-    Compress-Archive -Path "$bundle/*" `
-        -DestinationPath "SimpleXisoDrive/bin/Release/release_${version}_$($target.Rid).zip" -Force
-}
+$version = '1.8.0'
+dotnet publish SimpleXisoDrive/SimpleXisoDrive.csproj -c Release -r win-x64 `
+    --self-contained false -p:PublishSingleFile=true -o "artifacts/$version/win-x64"
+./scripts/package-windows.ps1 -Version $version -Rid win-x64 `
+    -BinaryPath "artifacts/$version/win-x64/SimpleXisoDrive.exe" `
+    -OutputDirectory SimpleXisoDrive/bin/Release
 ```
 
-Local bundles are written to `SimpleXisoDrive/bin/Release/`; never delete existing bundles in that
-folder. `Compress-Archive` on Windows does not preserve the Unix executable bit — the canonical
-zips are built by `release.yml`, which sets it explicitly. The archive suffixes are `win-x64`,
-`win-arm64`, `linux-x64`, `linux-arm64`, `osx-x64` and `osx-arm64` (see [Installation](Installation)).
+Linux packages (`.AppImage`, `.tar.gz`, `.deb`, `.rpm`) must be built on Linux, and the macOS
+`.dmg` on Apple silicon:
+
+```shell
+./scripts/package-linux.sh 1.8.0 linux-x64 publish/linux-x64/SimpleXisoDrive .
+./scripts/package-linux.sh 1.8.0 linux-arm64 publish/linux-arm64/SimpleXisoDrive .
+./scripts/package-macos.sh 1.8.0 publish/osx-arm64/SimpleXisoDrive .
+```
+
+`release.yml` builds all packages natively and publishes the canonical assets. Local release
+files are written to `SimpleXisoDrive/bin/Release/`; never delete existing bundles in that
+folder.
 
 > The complete copy-paste release routine — version bump, docs refresh, bundle verification, tag,
 > CI monitoring and post-release checks — is in
@@ -166,9 +161,9 @@ The version is defined in the project files and they must be updated together:
 | `SimpleXisoDrive.Tests/SimpleXisoDrive.Tests.csproj` | `<AssemblyVersion>` and `<FileVersion>` |
 | `SimpleXisoDrive.Unix.Tests/SimpleXisoDrive.Unix.Tests.csproj` | `<AssemblyVersion>` and `<FileVersion>` |
 
-The current version is **1.7.0**. The update checker parses the three-part (`major.minor.patch`)
+The current version is **1.8.0**. The update checker parses the three-part (`major.minor.patch`)
 portion of GitHub release tags, so release tags should follow that pattern (for example,
-`release_1.7.0`).
+`release_1.8.0`).
 
 The `LibFuseSharp` package is versioned independently in its own repository (currently `1.0.1`)
 and pinned by the `PackageReference` in `SimpleXisoDrive.Unix`. Release the library first, then
@@ -221,7 +216,7 @@ Four GitHub Actions workflows automate build, test, documentation and release (`
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
 | `ci.yml` | Push/PR to `master`, manual | Restores, builds `Release`, runs the test suite on `windows-latest`, and uploads the `.trx` results and Cobertura coverage as artifacts. A second job builds and publishes the Unix app on `ubuntu-latest` (hosted runners have no FUSE device, so it does not mount). A third job builds the documentation site with the same Jekyll toolchain as Pages. |
-| `release.yml` | `release_*` tag, manual | Verifies the tag against `<AssemblyVersion>`, runs the suite, publishes framework-dependent single-file executables for `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-x64` and `osx-arm64`, packs each as `release_<version>_<rid>.zip` containing the executable plus `ReadMe.md`, `WhatsNew.md` and `LICENSE.txt`, and creates the GitHub release with those assets. |
+| `release.yml` | `release_*` tag, manual | Verifies the tag against `<AssemblyVersion>`, runs the suite, and packages `win-x64`/`win-arm64` zips, `linux-x64`/`linux-arm64` AppImage/tar.gz/deb/rpm files, and an `osx-arm64` dmg. Creates the GitHub release with those assets. |
 | `pages.yml` | Push to `master` touching `docs/`, manual | Builds `docs/` with the GitHub Pages Jekyll toolchain and deploys the result to the documentation site at <https://purelogiccode.github.io/SimpleXisoDrive/>. |
 | `wiki.yml` | Push to `master` touching `docs/`, manual | Regenerates the GitHub wiki from `docs/`; commits only when the generated pages differ. |
 
@@ -244,13 +239,13 @@ To cut a release:
 4. Tag and push:
 
    ```shell
-   git tag release_1.7.0
-   git push origin release_1.7.0
+   git tag release_1.8.0
+   git push origin release_1.8.0
    ```
 
-5. Watch the workflow create the GitHub release with the Windows, Linux and macOS zips attached.
+5. Watch the workflow create the GitHub release with the Windows, Linux and macOS packages attached.
 
-A manual run (`workflow_dispatch`) of `release.yml` builds the same zips as artifacts without
+A manual run (`workflow_dispatch`) of `release.yml` builds the same packages as artifacts without
 creating a release. The two commands that must always succeed locally are unchanged:
 
 ```shell

@@ -62,7 +62,7 @@ Developed by [PureLogic Code](https://purelogiccode.com/) and released under the
 - **Read-only by design** - the ISO, CHD or ZAR is never modified, and write, delete, rename,
   attribute, and timestamp operations are denied.
 - **Cross-platform** - native builds for Windows x64/ARM64 (Dokan), Linux x64/ARM64 and macOS
-  x64/ARM64 (FUSE 3 / macFUSE), sharing one core library.
+  Apple silicon (FUSE 3 / macFUSE), sharing one core library.
 - **Broad Xbox format support** - standard Xbox ISO dumps (volume descriptor at sector 32),
   rebuilt XISO images (sector 0), dual-layer/hybrid dumps using the XGD1, XGD3, and GLOBAL
   partition offsets, CISO-compressed images (`.cso`, including split `.1.cso` part sets), and
@@ -100,8 +100,8 @@ Developed by [PureLogic Code](https://purelogiccode.com/) and released under the
 | Property | Value |
 | --- | --- |
 | Application name | SimpleXisoDrive |
-| Current version | 1.7.0 |
-| Platform | Windows (x64, ARM64), Linux (x64, ARM64), macOS (x64, ARM64) |
+| Current version | 1.8.0 |
+| Platform | Windows (x64, ARM64), Linux (x64, ARM64), macOS Apple silicon |
 | Target framework | .NET 11 (`net11.0-windows` / `net11.0`) |
 | FUSE library | `LibFuseSharp` 1.0.1 (NuGet, MIT) |
 | File systems | XDVDFS (Xbox disc format), ZArchive (`ZARCHIVE`) |

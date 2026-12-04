@@ -11,7 +11,7 @@
 [![.NET](https://img.shields.io/badge/.NET-11.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 ![Windows](https://img.shields.io/badge/Windows-x64_%7C_ARM64-0078D6?logo=windows&logoColor=white)
 ![Linux](https://img.shields.io/badge/Linux-x64_%7C_ARM64-FCC624?logo=linux&logoColor=black)
-![macOS](https://img.shields.io/badge/macOS-x64_%7C_ARM64-000000?logo=apple&logoColor=white)
+![macOS](https://img.shields.io/badge/macOS-Apple_silicon-000000?logo=apple&logoColor=white)
 [![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-2ea44f?logo=githubpages&logoColor=white)](https://purelogiccode.github.io/SimpleXisoDrive/)
 [![Wiki](https://img.shields.io/badge/docs-GitHub%20Wiki-0366d6?logo=github&logoColor=white)](https://github.com/purelogiccode/SimpleXisoDrive/wiki)
 [![LibFuseSharp](https://img.shields.io/nuget/v/LibFuseSharp.svg?label=LibFuseSharp)](https://www.nuget.org/packages/LibFuseSharp/)
@@ -27,13 +27,13 @@
 
 Simple Xiso Drive is a lightweight utility that allows you to mount original Xbox ISO files (`.iso`, `.xiso`, `.cso`, `.cci`), Xbox ISO CHD files (`.chd`), ZArchive (`.zar`) files and Xbox 360 GOD/SVOD containers as read-only virtual drives or directory mount points. Built on Dokan for Windows and FUSE 3 for Linux and macOS, it provides high-performance, read-only access to Xbox Disc Video File System (XDVDFS) contents directly from your file manager.
 
-The application is designed for extreme memory efficiency and supports **Windows x64/ARM64**, **Linux x64/ARM64** and **macOS x64/ARM64**.
+The application is designed for extreme memory efficiency and supports **Windows x64/ARM64**, **Linux x64/ARM64** and **macOS Apple silicon**.
 
 ![Console](Screenshot.png)
 
 ## Features
 
-*   **Cross-Platform:** Native executables for `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-x64` and `osx-arm64`.
+*   **Cross-Platform:** Native builds for `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64` and `osx-arm64`, with Windows zips, Linux AppImage/tar.gz/deb/rpm packages and a macOS dmg.
 *   **Broad Format Support:** Handles standard Xbox ISO dumps (Sector 32), rebuilt "XISO" formats (Sector 0), Dual-Layer/Hybrid discs (Game Partition offsets), CISO-compressed images (`.cso`, including split `.1.cso` part sets), and CCI/CCIM images (`.cci`, including split sets with multi-digit parts) through XISOSharp's container detection (CCISharp-backed).
 *   **Xbox ISO CHD Support:** Mounts Xbox ISO images stored as CHD (`.chd`) — any CHD format version and codec (zlib, lzma, huffman, flac, zstd) — with on-demand hunk decompression via the CHDSharp library. CD and GD-ROM CHDs are rejected; the decompressed image must contain an XDVDFS filesystem.
 *   **ZArchive Support:** Mounts `.zar` archives directly — either the archived game tree or a single embedded XISO image — with on-demand zstd decompression (no extraction or temp files).
@@ -47,7 +47,7 @@ The application is designed for extreme memory efficiency and supports **Windows
 
 ## Install dependencies
 
-The release bundles are **framework-dependent single-file executables**, so the .NET 11 runtime and
+The release packages are **framework-dependent single-file executables**, so the .NET 11 runtime and
 the mount driver for your platform must be installed before the app can run.
 
 ### 1. Install the .NET 11.0 Runtime (all platforms)
@@ -72,11 +72,22 @@ Look for an entry such as `Microsoft.NETCore.App 11.x.x`.
 | **Linux** | FUSE 3 - `sudo apt install libfuse3-3 fuse3` (Fedora: `sudo dnf install fuse3 fuse3-libs`; Arch: `sudo pacman -S fuse3`). | `/dev/fuse` exists (otherwise `sudo modprobe fuse`) and `fusermount3` is on `PATH`. |
 | **macOS** | [macFUSE](https://macfuse.io) - allow the system extension when prompted. macOS 15.4 or later can use the FSKit backend, which needs no kernel extension. | The app starts without a "macFUSE (libfuse3) was not found" error. |
 
-### 3. Download and extract
+### 3. Download and install
 
-1. Download the archive for your OS and CPU from the [latest release](https://github.com/purelogiccode/SimpleXisoDrive/releases): `win-x64`/`win-arm64`, `linux-x64`/`linux-arm64` or `osx-x64`/`osx-arm64`.
-2. Extract it to a folder of your choice (for example `C:\Tools\SimpleXisoDrive` or `~/opt/simplexisodrive`).
-3. On Linux and macOS the executable bit is already set; on Windows run `SimpleXisoDrive.exe`.
+Download the package for your OS and CPU from the [latest release](https://github.com/purelogiccode/SimpleXisoDrive/releases):
+
+| Platform | Packages |
+| --- | --- |
+| Windows | `win-x64.zip`, `win-arm64.zip` |
+| Linux | `linux-x64` / `linux-arm64`: `.AppImage`, `.tar.gz`, `.deb`, `.rpm` |
+| macOS | `osx-arm64.dmg` (Apple silicon) |
+
+- **Windows:** extract the zip and run `SimpleXisoDrive.exe`.
+- **Linux AppImage:** `chmod +x` the AppImage and run it.
+- **Debian/Ubuntu:** `sudo apt install ./release_*_linux-*.deb`.
+- **Fedora/RHEL:** `sudo dnf install ./release_*_linux-*.rpm`.
+- **Linux tar.gz:** extract it and run `./SimpleXisoDrive`.
+- **macOS:** open the dmg and run the executable from Terminal; see [Installation](docs/Installation.md) for the quarantine note.
 
 See [Installation](docs/Installation.md) for the detailed, step-by-step guide.
 

@@ -31,24 +31,24 @@ public static class BugReport
     /// <summary>
     /// Gets the path of the local error log.
     /// </summary>
-    internal static string ErrorLogFilePath { get; private set; } = Path.Combine(BaseDirectory, "error.log");
+    internal static string ErrorLogFilePath { get; private set; } = AppPaths.ErrorLogPath;
 
     /// <summary>
     /// Gets the path of the critical logging-error log.
     /// </summary>
     internal static string CriticalLogFilePath { get; private set; } =
-        Path.Combine(BaseDirectory, "critical_error.log");
+        AppPaths.CriticalErrorLogPath;
 
     /// <summary>
     /// Overrides the local log file paths so tests never append to the real logs. Pass
-    /// <see langword="null"/> to restore the default location next to the application.
+    /// <see langword="null"/> to restore the application's default writable location.
     /// </summary>
     /// <param name="errorLogPath">The error log path, or <see langword="null"/> for the default.</param>
     /// <param name="criticalLogPath">The critical log path, or <see langword="null"/> for the default.</param>
     internal static void OverrideLogFilePaths(string? errorLogPath, string? criticalLogPath)
     {
-        ErrorLogFilePath = errorLogPath ?? Path.Combine(BaseDirectory, "error.log");
-        CriticalLogFilePath = criticalLogPath ?? Path.Combine(BaseDirectory, "critical_error.log");
+        ErrorLogFilePath = errorLogPath ?? AppPaths.ErrorLogPath;
+        CriticalLogFilePath = criticalLogPath ?? AppPaths.CriticalErrorLogPath;
     }
 
     static BugReport()

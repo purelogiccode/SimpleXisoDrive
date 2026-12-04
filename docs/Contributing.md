@@ -21,13 +21,13 @@ Repository: <https://github.com/purelogiccode/SimpleXisoDrive>
 
 Include as much of the following as possible:
 
-1. Application version (shown in logs; currently 1.7.0).
+1. Application version (shown in logs; currently 1.8.0).
 2. Operating system and architecture (Windows x64/ARM64, Linux or macOS).
 3. Mount backend version: Dokan on Windows, FUSE 3 / macFUSE on Linux and macOS.
 4. The exact command line used.
 5. The complete console output.
-6. The newest `logs/simplexisodrive-*.log` file.
-7. `error.log` and, if present, `critical_error.log`.
+6. The newest `logs/simplexisodrive-*.log` file from the writable data directory.
+7. `error.log` and, if present, `critical_error.log` from the same directory.
 8. The image's size and origin (dump tool, format, and layout/packer, if known).
 
 Never attach copyrighted game data; a description of the failure and log excerpt is enough.

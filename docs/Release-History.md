@@ -5,6 +5,7 @@ history.
 
 | Version | Tag | Date |
 | --- | --- | --- |
+| 1.8.0 | `release_1.8.0` | 2026-12-03 |
 | 1.7.0 | `release_1.7.0` | 2026-12-03 |
 | 1.6.0 | `release_1.6.0` | 2026-11-08 |
 | 1.5.2 | `release_1.5.2` | 2026-10-29 |
@@ -24,6 +25,21 @@ history.
 > version is 1.0.1.
 
 ---
+
+## 1.8.0 - 2026-12-03
+
+- **Linux package formats.** Added `.AppImage`, `.tar.gz`, `.deb` and `.rpm` packages for Linux
+  x64 and ARM64. The Debian and RPM packages install `SimpleXisoDrive` under `/usr/bin`; the
+  AppImage includes a desktop entry and icon.
+- **macOS Apple-silicon dmg.** macOS releases now ship as `osx-arm64.dmg`; the Intel release is no
+  longer published.
+- **Windows zips retained.** Windows x64 and ARM64 remain portable `.zip` archives.
+- **Native packaging.** Linux packages are built on native x64/ARM64 runners, and the macOS dmg on
+  Apple silicon. All packages remain framework-dependent and require .NET 11.
+- **Writable log fallback.** Installed packages and AppImages write logs to the per-user
+  application-data directory when the executable folder is read-only; portable builds keep their
+  logs next to the executable.
+- **Tests.** 448 app tests (414 core + 34 Unix) on .NET 11.
 
 ## 1.7.0 - 2026-12-03
 

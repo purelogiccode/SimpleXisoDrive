@@ -41,6 +41,39 @@ The application searches for the FUSE library in the standard locations. Set
 
 ---
 
+## Installing a release package
+
+Linux x64/ARM64 releases are published as AppImage, tar.gz, deb and rpm; macOS Apple silicon is
+published as a dmg.
+
+```shell
+# Debian / Ubuntu
+sudo apt install ./release_<version>_linux-x64.deb
+
+# Fedora / RHEL
+sudo dnf install ./release_<version>_linux-x64.rpm
+
+# Portable AppImage
+chmod +x release_<version>_linux-x64.AppImage
+./release_<version>_linux-x64.AppImage --help
+
+# Portable tar.gz
+tar -xzf release_<version>_linux-x64.tar.gz
+./SimpleXisoDrive --help
+```
+
+The deb/rpm packages install `/usr/bin/SimpleXisoDrive` and documentation under
+`/usr/share/doc/simplexisodrive`. Open the macOS dmg and run the executable from Terminal; remove
+the quarantine attribute if macOS blocks it:
+
+```shell
+xattr -d com.apple.quarantine SimpleXisoDrive
+```
+
+macOS Intel releases are no longer published; build the `osx-x64` target from source if needed.
+
+---
+
 ## Usage
 
 ```shell
