@@ -42,7 +42,7 @@ The application is designed for extreme memory efficiency and supports **Windows
 *   **Zero-Config Mounting:** On Windows, drag-and-drop an ISO/XISO/CISO/CCI, CHD, ZAR or GOD/SVOD container onto the executable to automatically mount it to the first available drive letter (M: through R:).
 *   **Flexible Mount Points:** Mount ISOs as Windows drive letters (e.g., `Z:`) or NTFS folders, and as any directory on Linux and macOS.
 *   **Automated Bug Reporting:** Includes a built-in telemetry system that securely reports filesystem crashes to the developer via the PureLogic Code API.
-*   **Update Checker:** Checks for newer versions on GitHub at startup and offers to open the release page; a missing Dokan runtime or driver also offers the Dokan download page.
+*   **Update Checker:** Checks for newer versions on GitHub at startup and offers to open the release page; a missing or outdated Dokan runtime or a missing driver also offers the Dokan download page.
 *   **Read-Only Safety:** Ensures the source ISO or ZAR remains unmodified.
 
 ## Install dependencies
@@ -68,7 +68,7 @@ Look for an entry such as `Microsoft.NETCore.App 10.x.x`.
 
 | Platform | What to install | Verify |
 | --- | --- | --- |
-| **Windows** | [Dokan 2.x](https://github.com/dokan-dev/dokany/releases) - run the installer, then **restart Windows** so the driver loads. | `Test-Path "$env:SystemRoot\System32\dokan2.dll"` returns `True`. |
+| **Windows** | [Dokan 2.1 or newer](https://github.com/dokan-dev/dokany/releases) - run the installer, then **restart Windows** so the driver loads. | `Test-Path "$env:SystemRoot\System32\dokan2.dll"` returns `True` and its file version is 2.1.0 or newer. |
 | **Linux** | FUSE 3 - `sudo apt install libfuse3-3 fuse3` (Fedora: `sudo dnf install fuse3 fuse3-libs`; Arch: `sudo pacman -S fuse3`). | `/dev/fuse` exists (otherwise `sudo modprobe fuse`) and `fusermount3` is on `PATH`. |
 | **macOS** | [macFUSE](https://macfuse.io) - allow the system extension when prompted. macOS 15.4 or later can use the FSKit backend, which needs no kernel extension. | The app starts without a "macFUSE (libfuse3) was not found" error. |
 
@@ -190,6 +190,7 @@ See [Getting Started](docs/Getting-Started.md) and the
 | Symptom | Fix |
 | --- | --- |
 | `The Dokan runtime library (dokan2.dll) was not found` | Install [Dokan](https://github.com/dokan-dev/dokany/releases) and restart Windows. |
+| `The installed Dokan runtime library (dokan2.dll) is too old` | Install Dokan 2.1.0 or newer and restart Windows. Older runtimes lack an entry point that DokanNet requires. |
 | `Warning: The Dokan driver (dokan2.sys) was not found` | Reinstall Dokan and restart; mounting may fail until the driver loads. |
 | `libfuse3 was not found` | Install FUSE 3 for your distribution (see [Install dependencies](#install-dependencies)). |
 | `/dev/fuse was not found` | Load the kernel module: `sudo modprobe fuse`. |

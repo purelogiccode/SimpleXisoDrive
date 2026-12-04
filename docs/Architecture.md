@@ -116,8 +116,9 @@ flowchart TD
    console prompt (skipped when input is redirected).
 6. A run without arguments prints the usage text and the drag-and-drop hint before the mount
    backend is probed, so a missing runtime cannot hide the usage text.
-7. The mount backend is verified: the Dokan runtime (`%SystemRoot%\System32\dokan2.dll`) on
-   Windows, or the FUSE library plus `/dev/fuse` on Linux (`FuseAvailability.Check`).
+7. The mount backend is verified: the Dokan runtime (`%SystemRoot%\System32\dokan2.dll`) must be
+   present and expose the Dokan 2.1+ entry point required by DokanNet on Windows, or the FUSE
+   library plus `/dev/fuse` is checked on Linux (`FuseAvailability.Check`).
 8. Arguments are parsed and the image path is resolved (see
    [Command-Line Reference](Command-Line-Reference)).
 9. `RunMountAsync` builds the `VfsContainer` (which selects an `IVfsVolume` via `VfsVolumeFactory`)
@@ -303,7 +304,7 @@ CSharp_SimpleXisoDrive/
 |   |-- CommandLineParser.cs            # argument parsing/validation
 |   |-- CommandLineException.cs         # invalid-argument error with usage hint
 |   |-- DriveLetterSelector.cs          # free M-R drive letter for drag-and-drop
-|   |-- DokanInstallation.cs            # dokan2.dll/dokan2.sys detection
+|   |-- DokanInstallation.cs            # dokan2.dll/dokan2.sys detection and version check
 |   |-- DokanDownloadPrompt.cs          # missing-Dokan warning + download-page offer
 |   |-- WindowsMessageBox.cs            # shared native Yes/No message box
 |   |-- WindowsUpdatePrompt.cs          # native message box for update notifications

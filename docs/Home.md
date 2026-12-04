@@ -89,8 +89,8 @@ Developed by [PureLogic Code](https://purelogiccode.com/) and released under the
 - **Built-in diagnostics** - rolling logs, a local error log, crash handling, and an optional bug
   report/telemetry pipeline.
 - **Update awareness** - checks GitHub releases at startup and offers to open the release page
-  (a message box on Windows, a console prompt on Linux/macOS); a missing Dokan runtime or driver
-  also offers the Dokan download page.
+  (a message box on Windows, a console prompt on Linux/macOS); a missing or outdated Dokan runtime
+  or a missing driver also offers the Dokan download page.
 - **Help without side effects** - `-h`/`--help` prints the usage text and exits before any network
   call or mount-backend probe.
 - **Multi-architecture** - native builds for x64 and ARM64 on every platform.
@@ -108,7 +108,7 @@ Developed by [PureLogic Code](https://purelogiccode.com/) and released under the
 | Access mode | Read-only |
 | Volume label | `XBOX_ISO` (ISO/CHD/GOD) / `XBOX_ZAR` (ZArchive) |
 | File system name | `XDVDFS` (ISO/CHD/GOD) / `ZARCHIVE` (ZArchive) |
-| Prerequisites | Windows: Dokan 2.x; Linux: FUSE 3; macOS: macFUSE; .NET 10 Runtime |
+| Prerequisites | Windows: Dokan 2.1+; Linux: FUSE 3; macOS: macFUSE; .NET 10 Runtime |
 | License | GPL-3.0 |
 | Repository | <https://github.com/purelogiccode/SimpleXisoDrive> |
 

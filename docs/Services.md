@@ -76,14 +76,16 @@ logging is off.
 ## DokanInstallation and DokanDownloadPrompt
 
 `DokanInstallation.Check()` probes `%SystemRoot%\System32\dokan2.dll` (the user-mode runtime) and
-`%SystemRoot%\System32\drivers\dokan2.sys` (the driver), printing installation guidance to the
-console and returning a `DokanInstallationStatus`:
+`%SystemRoot%\System32\drivers\dokan2.sys` (the driver), and verifies that the runtime exports
+`DokanRegisterWaitForFileSystemClosed` (introduced in Dokan 2.1.0). It prints installation guidance
+to the console and returns a `DokanInstallationStatus`:
 
 | Status | Meaning | Startup behavior |
 | --- | --- | --- |
-| `Installed` | Library and driver present | Mounting proceeds |
+| `Installed` | Library and driver present, runtime exports the required entry point | Mounting proceeds |
 | `DriverMissing` | Library present, driver missing | A warning is printed, then the download offer is shown; mounting still proceeds |
 | `RuntimeMissing` | Library missing | Guidance is printed, then the download offer is shown, and the application exits |
+| `RuntimeOutdated` | Library present but older than 2.1.0 | Guidance is printed, then the update offer is shown, and the application exits |
 | `Unknown` | The probe itself failed (for example an I/O or ACL error) | No download offer; mounting proceeds and may fail later |
 
 `DokanDownloadPrompt.OfferDownload(component)` warns that a component is missing and offers to open
@@ -144,7 +146,8 @@ the shared `ApiHttpClientFactory`, which reuses one connection pool and TLS conf
 
 Update checker network failures are deliberately logged at Information level only and are **not**
 forwarded. Expected user-setup and input conditions are likewise kept below the threshold and not
-reported: a missing Dokan runtime or driver (`DokanInstallation`, `DokanDownloadPrompt`), a missing
+reported: a missing or outdated Dokan runtime or a missing driver (`DokanInstallation`,
+`DokanDownloadPrompt`), a missing
 FUSE library (`FuseAvailability`), missing image files, invalid images, a failed
 `explorer.exe`/`xdg-open` launch, and a failed FUSE session setup (`FuseFileSystem`). Lookup misses
 for paths that do not exist in the mounted image (`XisoVfsVolume`) are also kept below the

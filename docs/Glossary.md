@@ -31,7 +31,7 @@ See [Command-Line Reference](Command-Line-Reference).
 
 **Dokan**
 A Windows user-mode file system framework and kernel driver that lets applications expose virtual
-file systems without writing a kernel driver. SimpleXisoDrive uses Dokan 2.x. See
+file systems without writing a kernel driver. SimpleXisoDrive uses Dokan 2.1 or newer. See
 <https://github.com/dokan-dev/dokany>.
 
 **DokanNet**

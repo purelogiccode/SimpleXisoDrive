@@ -4,8 +4,8 @@ using Serilog;
 namespace SimpleXisoDrive;
 
 /// <summary>
-/// Warns the user that a required Dokan component is missing and offers to open the
-/// Dokan download page in the default browser.
+/// Warns the user that a required Dokan component is missing or outdated and offers to
+/// open the Dokan download page in the default browser.
 /// </summary>
 internal static class DokanDownloadPrompt
 {
@@ -25,12 +25,38 @@ internal static class DokanDownloadPrompt
     /// <returns><see langword="true"/> when the browser was launched; otherwise <see langword="false"/>.</returns>
     public static bool OfferDownload(string component)
     {
-        var message = BuildMessage(component, ReleasesUrl);
+        return Offer(
+            BuildMessage(component, ReleasesUrl),
+            $"The Dokan {component} is required but was not found.{Environment.NewLine}"
+            + $"Download Dokan from: {ReleasesUrl}");
+    }
 
+    /// <summary>
+    /// Warns that <paramref name="component"/> is too old and, when the user accepts,
+    /// opens the Dokan download page to install a current release.
+    /// </summary>
+    /// <param name="component">
+    /// A description of the outdated component, for example <c>"runtime library (dokan2.dll)"</c>.
+    /// </param>
+    /// <param name="installedVersion">The detected version, or <see langword="null"/> when unknown.</param>
+    /// <returns><see langword="true"/> when the browser was launched; otherwise <see langword="false"/>.</returns>
+    public static bool OfferUpdate(string component, string? installedVersion)
+    {
+        var required = $"Dokan {DokanInstallation.MinimumRuntimeVersion} or newer";
+        var consoleMessage = installedVersion is null
+            ? $"The installed Dokan {component} is too old; {required} is required."
+            : $"The installed Dokan {component} is version {installedVersion}; {required} is required.";
+
+        return Offer(
+            BuildUpdateMessage(component, ReleasesUrl, installedVersion),
+            consoleMessage + Environment.NewLine + $"Download Dokan from: {ReleasesUrl}");
+    }
+
+    private static bool Offer(string message, string consoleMessage)
+    {
         if (!WindowsMessageBox.IsInteractive)
         {
-            Console.Error.WriteLine($"The Dokan {component} is required but was not found.");
-            Console.Error.WriteLine($"Download Dokan from: {ReleasesUrl}");
+            Console.Error.WriteLine(consoleMessage);
             return false;
         }
 
@@ -53,6 +79,28 @@ internal static class DokanDownloadPrompt
         return $"SimpleXisoDrive requires the Dokan {component}, which is not installed."
                + Environment.NewLine + Environment.NewLine
                + "Dokan is free and open-source. Install it, then re-run SimpleXisoDrive."
+               + Environment.NewLine + Environment.NewLine
+               + "Do you want to open the Dokan download page?" + Environment.NewLine + Environment.NewLine
+               + releasesUrl;
+    }
+
+    /// <summary>
+    /// Builds the warning text for an outdated Dokan installation.
+    /// </summary>
+    /// <param name="component">A description of the outdated component.</param>
+    /// <param name="releasesUrl">The Dokan download URL.</param>
+    /// <param name="installedVersion">The detected version, or <see langword="null"/> when unknown.</param>
+    /// <returns>The message text.</returns>
+    internal static string BuildUpdateMessage(string component, string releasesUrl, string? installedVersion)
+    {
+        var installed = string.IsNullOrWhiteSpace(installedVersion)
+            ? "an unsupported version"
+            : $"version {installedVersion}";
+
+        return $"SimpleXisoDrive requires Dokan {DokanInstallation.MinimumRuntimeVersion} or newer, "
+               + $"but the installed {component} is {installed}."
+               + Environment.NewLine + Environment.NewLine
+               + "Dokan is free and open-source. Install the latest release, then re-run SimpleXisoDrive."
                + Environment.NewLine + Environment.NewLine
                + "Do you want to open the Dokan download page?" + Environment.NewLine + Environment.NewLine
                + releasesUrl;

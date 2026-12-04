@@ -156,7 +156,7 @@ Additional behavior:
 | Exit code | Meaning |
 | --- | --- |
 | `0` | Clean unmount after a successful mount. |
-| `1` | Any failure: usage printed, Dokan missing, image not found, invalid image, mounting error, or unhandled exception. |
+| `1` | Any failure: usage printed, Dokan missing or outdated, image not found, invalid image, mounting error, or unhandled exception. |
 
 Errors are written to `stderr`. Diagnostics are additionally written to the log files described in
 [Services](Services).

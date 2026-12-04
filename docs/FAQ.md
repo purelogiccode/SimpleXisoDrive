@@ -43,7 +43,7 @@ Yes.
 | Dependency | Link |
 | --- | --- |
 | .NET 10.0 Runtime (all platforms) | <https://dotnet.microsoft.com/download/dotnet/10.0> |
-| Dokan (Windows) | <https://github.com/dokan-dev/dokany/releases> |
+| Dokan 2.1+ (Windows) | <https://github.com/dokan-dev/dokany/releases> |
 | macFUSE (macOS) | <https://macfuse.io> |
 | FUSE 3 (Linux) | Your distribution's package manager (`libfuse3`, `fuse3`) |
 

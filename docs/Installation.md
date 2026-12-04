@@ -12,7 +12,7 @@ For Linux/macOS usage details see [Linux and macOS](Linux-and-macOS).
 | --- | --- |
 | Operating system | Windows 10 or 11 (x64/ARM64), Linux (x64/ARM64), macOS (Intel/Apple silicon) |
 | Runtime | .NET 10.0 Runtime (base runtime; self-contained builds bundle it) |
-| Mount driver | Windows: Dokan 2.x; Linux: FUSE 3 (`libfuse3` plus the `fuse3` tools); macOS: macFUSE |
+| Mount driver | Windows: Dokan 2.1.0 or newer; Linux: FUSE 3 (`libfuse3` plus the `fuse3` tools); macOS: macFUSE |
 | Privileges | Windows drive-letter mounts are most reliable elevated; Linux FUSE does not need `sudo`; macOS requires allowing the macFUSE system extension |
 | Disk usage | A few MB for the application; images are streamed, not copied |
 
@@ -45,8 +45,10 @@ Self-contained release builds bundle the runtime and do not require this step.
 
 ### Windows - Dokan
 
-SimpleXisoDrive cannot run on Windows without Dokan. The application checks for
-`%SystemRoot%\System32\dokan2.dll` at startup and exits with instructions if the file is missing.
+SimpleXisoDrive cannot run on Windows without Dokan **2.1.0 or newer**. The application checks for
+`%SystemRoot%\System32\dokan2.dll` at startup and verifies that it exports the entry point DokanNet
+uses. If the file is missing or the installed runtime is older than 2.1.0, the application exits
+with instructions instead of attempting a mount that would fail.
 
 1. Open the Dokan releases page:
    <https://github.com/dokan-dev/dokany/releases>
@@ -59,11 +61,13 @@ To verify the installation manually, open a PowerShell window and run:
 
 ```powershell
 Test-Path "$env:SystemRoot\System32\dokan2.dll"
+(Get-Item "$env:SystemRoot\System32\dokan2.dll").VersionInfo.FileVersion
 Test-Path "$env:SystemRoot\System32\drivers\dokan2.sys"
 ```
 
-Both commands should print `True`. If only `dokan2.dll` is present, the application still runs but
-prints a warning that the driver (`dokan2.sys`) was not found; mounting may fail in that case.
+Both `Test-Path` commands should print `True`, and the file version should be `2.1.0.1000` or newer.
+If only `dokan2.dll` is present, the application still runs but prints a warning that the driver
+(`dokan2.sys`) was not found; mounting may fail in that case.
 
 ### Linux - FUSE 3
 
@@ -196,7 +200,7 @@ executable and temporary files used by the .NET runtime.
 | --- | --- |
 | `SimpleXisoDrive.exe` with no arguments (Windows) | Usage text is printed, exit code 1 |
 | `SimpleXisoDrive --help` (Linux/macOS) | Usage text is printed, exit code 0 |
-| `%SystemRoot%\System32\dokan2.dll` exists (Windows) | Dokan runtime is present |
+| `%SystemRoot%\System32\dokan2.dll` exists (Windows) | Dokan runtime is present; its file version is 2.1.0.1000 or newer |
 | `%SystemRoot%\System32\drivers\dokan2.sys` exists (Windows) | Dokan driver is present (warning otherwise) |
 | `ls -l /dev/fuse` (Linux) | The FUSE kernel device exists |
 | `command -v fusermount3` (Linux) | The FUSE tools are on `PATH` |

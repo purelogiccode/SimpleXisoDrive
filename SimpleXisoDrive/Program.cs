@@ -108,6 +108,15 @@ internal static class Program
                     DokanDownloadPrompt.OfferDownload("runtime library (dokan2.dll)");
                     await WaitForExitKeyPressAsync();
                     return 1;
+                case DokanInstallationStatus.RuntimeOutdated:
+                    // DokanNet 2.3 needs an export introduced in Dokan 2.1.0; continuing
+                    // would crash on a background thread after the mount starts.
+                    Log.Information("The installed Dokan runtime is outdated. Exiting.");
+                    DokanDownloadPrompt.OfferUpdate(
+                        "runtime library (dokan2.dll)",
+                        DokanInstallation.GetRuntimeVersionText());
+                    await WaitForExitKeyPressAsync();
+                    return 1;
                 case DokanInstallationStatus.DriverMissing:
                     // The library exists but the driver is missing: warn and offer the
                     // download before continuing (mounting may still work).

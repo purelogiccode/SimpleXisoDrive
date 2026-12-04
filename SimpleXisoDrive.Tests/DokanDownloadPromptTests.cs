@@ -43,6 +43,24 @@ public class DokanDownloadPromptTests
     }
 
     /// <summary>
+    /// Verifies the update warning names the installed and required Dokan versions.
+    /// </summary>
+    [Fact]
+    public void BuildUpdateMessage_ContainsInstalledAndMinimumVersions()
+    {
+        var message = DokanDownloadPrompt.BuildUpdateMessage(
+            "runtime library (dokan2.dll)",
+            "https://example.invalid/dokan",
+            "2.0.6.1000");
+
+        Assert.Contains("runtime library (dokan2.dll)", message, StringComparison.Ordinal);
+        Assert.Contains("2.0.6.1000", message, StringComparison.Ordinal);
+        Assert.Contains("2.1.0 or newer", message, StringComparison.Ordinal);
+        Assert.Contains("https://example.invalid/dokan", message, StringComparison.Ordinal);
+        Assert.Contains("open the Dokan download page", message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
     /// Verifies the release page is offered over HTTPS.
     /// </summary>
     [Fact]

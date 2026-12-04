@@ -12,6 +12,7 @@ This page lists error messages and symptoms, their causes, and how to resolve th
 | Symptom | Fix |
 | --- | --- |
 | `The Dokan runtime library (dokan2.dll) was not found` | Install [Dokan](https://github.com/dokan-dev/dokany/releases) and restart Windows. |
+| `The installed Dokan runtime library (dokan2.dll) is too old` | Install Dokan 2.1.0 or newer and restart Windows. |
 | `Warning: The Dokan driver (dokan2.sys) was not found` | Reinstall Dokan and restart; mounting may fail until the driver loads. |
 | `libfuse3 was not found` | Install FUSE 3 for your distribution (see [Installation](Installation#linux---fuse-3)). |
 | `/dev/fuse was not found` | Load the kernel module: `sudo modprobe fuse`. |
@@ -45,6 +46,22 @@ The sections below describe each failure in detail.
    ```powershell
    Test-Path "$env:SystemRoot\System32\dokan2.dll"
    ```
+
+### "Error: The installed Dokan runtime library (dokan2.dll) is too old."
+
+**Cause:** Dokan is installed, but the runtime is older than 2.1.0. DokanNet uses
+`DokanRegisterWaitForFileSystemClosed`, which first appeared in Dokan 2.1.0; an older runtime
+cannot mount and would otherwise fail on a background thread.
+
+**Resolution:** SimpleXisoDrive offers to open the Dokan download page in your browser. Choose
+**Yes**, install the latest Dokan release over the current one, restart Windows if prompted, then
+verify the file version:
+
+```powershell
+(Get-Item "$env:SystemRoot\System32\dokan2.dll").VersionInfo.FileVersion
+```
+
+The result must be `2.1.0.1000` or newer.
 
 ### "Warning: The Dokan driver (dokan2.sys) was not found."
 

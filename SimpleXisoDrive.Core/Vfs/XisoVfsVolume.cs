@@ -91,8 +91,12 @@ internal sealed class XisoVfsVolume : IVfsVolume
                     Share = FileShare.ReadWrite,
                 });
             }
-            catch (Exception ex) when (ex is XisoFormatException or InvalidDataException or EndOfStreamException)
+            catch (Exception ex) when (ex is XisoFormatException or InvalidDataException or EndOfStreamException
+                or NotSupportedException)
             {
+                // XISOSharp reports non-disc containers (for example a single-file
+                // STFS package) as NotSupportedException; normalize it so the factory
+                // can add format-specific guidance.
                 Log.Debug(ex, "Invalid Xbox image '{ImagePath}'", isoPath);
                 throw new InvalidImageException($"'{isoPath}' is not a valid Xbox ISO/XISO image.", ex);
             }

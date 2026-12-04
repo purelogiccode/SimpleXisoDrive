@@ -63,6 +63,18 @@ public class DokanInstallationTests
     }
 
     /// <summary>
+    /// Verifies that native export probing finds a known export and rejects a missing one.
+    /// </summary>
+    [Fact]
+    public void HasExport_DetectsPresentAndMissingExports()
+    {
+        var kernel32 = Path.Combine(Environment.SystemDirectory, "kernel32.dll");
+
+        Assert.True(DokanInstallation.HasExport(kernel32, "GetCurrentProcess") is true);
+        Assert.False(DokanInstallation.HasExport(kernel32, "SimpleXisoDriveMissingExport") is true);
+    }
+
+    /// <summary>
     /// Verifies the driver path points at dokan2.sys under the drivers directory.
     /// </summary>
     [Fact]

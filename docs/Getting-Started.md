@@ -28,10 +28,10 @@ Every run follows the same sequence:
    the version and URL instead of showing a dialog.
 5. A run without arguments prints the usage text and the drag-and-drop hint, waits for a key
    press, and exits with code `1`.
-6. The mount backend is verified: `dokan2.dll` on Windows, or the FUSE 3 library and `/dev/fuse`
-   on Linux. On Windows, a missing Dokan runtime prints guidance, offers the Dokan download page
-   (<https://github.com/dokan-dev/dokany/releases>), and exits with code `1`; a missing driver
-   warns and mounting continues.
+6. The mount backend is verified: `dokan2.dll` and its required export on Windows, or the FUSE 3
+   library and `/dev/fuse` on Linux. On Windows, a missing or outdated Dokan runtime prints
+   guidance, offers the Dokan download page (<https://github.com/dokan-dev/dokany/releases>), and
+   exits with code `1`; a missing driver warns and mounting continues.
 7. Arguments are parsed:
    - **no arguments** - handled above;
    - **one argument** - treated as a drag-and-drop mount (automatic drive letter, Explorer opens);
