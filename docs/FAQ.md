@@ -12,7 +12,7 @@ so their contents can be browsed in the file manager or copied with normal tools
 
 ### How do I install it?
 
-1. Install the **.NET 10.0 Runtime** (base runtime): <https://dotnet.microsoft.com/download/dotnet/10.0>.
+1. Install the **.NET 11.0 Runtime** (base runtime): <https://dotnet.microsoft.com/download/dotnet/11.0>.
 2. Install the mount driver for your platform: **Dokan** on Windows, **FUSE 3** on Linux,
    **macFUSE** on macOS (see the table below).
 3. Download and extract the archive for your OS and CPU from
@@ -42,7 +42,7 @@ Yes.
 
 | Dependency | Link |
 | --- | --- |
-| .NET 10.0 Runtime (all platforms) | <https://dotnet.microsoft.com/download/dotnet/10.0> |
+| .NET 11.0 Runtime (all platforms) | <https://dotnet.microsoft.com/download/dotnet/11.0> |
 | Dokan 2.1+ (Windows) | <https://github.com/dokan-dev/dokany/releases> |
 | macFUSE (macOS) | <https://macfuse.io> |
 | FUSE 3 (Linux) | Your distribution's package manager (`libfuse3`, `fuse3`) |
@@ -155,10 +155,10 @@ No. The console is the only user interface: it reports status and waits for an u
 
 Next to the executable: `logs\`, `error.log`, and `critical_error.log`. See [Services](Services).
 
-### Why .NET 10?
+### Why .NET 11?
 
-The project targets the current LTS/current .NET line for modern language features and performance.
-Self-contained builds remove the runtime prerequisite entirely.
+The project targets the current .NET line for modern language features and performance, and builds
+with C# 15. Self-contained builds remove the runtime prerequisite entirely.
 
 ### Does it run on Linux or macOS?
 

@@ -12,15 +12,15 @@ It is the source of truth for the release routine; `docs/Building.md` links here
 | --- | --- |
 | Repository | `purelogiccode/SimpleXisoDrive` |
 | Default branch | `master` |
-| Windows app | `SimpleXisoDrive/SimpleXisoDrive.csproj` (`net10.0-windows`, Dokan) |
-| Unix app | `SimpleXisoDrive.Unix/SimpleXisoDrive.Unix.csproj` (`net10.0`, FUSE 3 / macFUSE) |
+| Windows app | `SimpleXisoDrive/SimpleXisoDrive.csproj` (`net11.0-windows`, C# 15, Dokan) |
+| Unix app | `SimpleXisoDrive.Unix/SimpleXisoDrive.Unix.csproj` (`net11.0`, C# 15, FUSE 3 / macFUSE) |
 | Shared core | `SimpleXisoDrive.Core/SimpleXisoDrive.Core.csproj` |
 | FUSE library | External NuGet package **`LibFuseSharp`** (`net8.0;net9.0;net10.0`, MIT); source repo `C:\Users\HomePC\Dropbox\source\repos\CSharp_LibFuseSharp` |
 | Tests | `SimpleXisoDrive.Tests` (Windows/core) and `SimpleXisoDrive.Unix.Tests` (Unix front end); library tests live in `CSharp_LibFuseSharp` |
 | Docs source | `docs/` (published to GitHub Pages **and** the GitHub wiki) |
 | Local bundles | `SimpleXisoDrive/bin/Release/release_<version>_<rid>.zip` |
 | Solution | `CSharp_SimpleXisoDrive.sln` |
-| .NET SDK | 10.0.x (`global.json` pins 10.0.0 with `rollForward: latestMajor`) |
+| .NET SDK | 11.0.x (`global.json` pins 11.0.0 with `rollForward: latestMajor`) |
 
 Runtime identifiers: `win-x64`, `win-arm64`, `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`.
 
@@ -169,9 +169,9 @@ The Windows `AssemblyVersion` is the one enforced by `release.yml`.
 Add a new section at the **top**, exactly in this form (the release workflow searches for it):
 
 ```markdown
-# What's New in 1.5.2 (since 1.5.1)
+# What's New in 1.7.0 (since 1.6.0)
 
-Prepared for the `release_1.5.2` tag. Framework-dependent ... require the .NET 10.0 Runtime ...
+Prepared for the `release_1.7.0` tag. Framework-dependent ... require the .NET 11.0 Runtime ...
 
 ## <group>
 

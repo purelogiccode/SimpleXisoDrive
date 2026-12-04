@@ -1,5 +1,4 @@
 using System.Net.Http.Headers;
-using System.Net.Http.Json;
 using System.Reflection;
 using Serilog;
 using SimpleXisoDrive.Core.Models;

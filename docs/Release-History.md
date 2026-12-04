@@ -5,6 +5,7 @@ history.
 
 | Version | Tag | Date |
 | --- | --- | --- |
+| 1.7.0 | `release_1.7.0` | 2026-12-03 |
 | 1.6.0 | `release_1.6.0` | 2026-11-08 |
 | 1.5.2 | `release_1.5.2` | 2026-10-29 |
 | 1.5.1 | `release_1.5.1` | 2026-10-29 |
@@ -23,6 +24,25 @@ history.
 > version is 1.0.1.
 
 ---
+
+## 1.7.0 - 2026-12-03
+
+- **.NET 11 and C# 15.** All five projects now target `net11.0` / `net11.0-windows` with
+  `LangVersion` 15, and `global.json` pins the .NET 11 SDK. The framework-dependent bundles require
+  the .NET 11.0 Runtime.
+- **Dokan 2.1+ compatibility check.** `DokanInstallation` now verifies that `dokan2.dll` exports
+  `DokanRegisterWaitForFileSystemClosed` before mounting. An older runtime is reported as
+  `RuntimeOutdated`, with the installed version and a download-page offer, instead of crashing with
+  `EntryPointNotFoundException` on a background thread.
+- **XISOSharp 2.2.0 and dependency refresh.** XISOSharp 1.8.0 was updated through 1.9 and 2.x,
+  together with CHDSharp 1.7.3, Serilog 4.4.1, Meziantou.Analyzer 3.0.344,
+  Microsoft.NET.Test.Sdk 18.12.0 and coverlet.collector 10.1.1.
+- **STFS regression fixed.** XISOSharp 2.x reports single-file XBLA/XBLIG STFS packages as
+  `NotSupportedException`; `XisoVfsVolume` normalizes it to `InvalidImageException` so the
+  STFS-specific "file table, not a disc image" message remains in place.
+- **Single-file publish restored.** The .NET 11 SDK's `Microsoft.NET.ILLink.Tasks` 11.0.0 matches
+  XISOSharp 2.x, removing the `NU1605` package-downgrade failure from the publish path.
+- **Tests.** 448 app tests (414 core + 34 Unix) on .NET 11.
 
 ## 1.6.0 - 2026-11-08
 

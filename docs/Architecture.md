@@ -284,12 +284,12 @@ persisted to `error.log` and, if configured, forwarded to the developer API. See
 ```text
 CSharp_SimpleXisoDrive/
 |-- CSharp_SimpleXisoDrive.sln
-|-- global.json                        # .NET SDK 10.0.0, rollForward latestMajor
+|-- global.json                        # .NET SDK 11.0.0, rollForward latestMajor
 |-- ReadMe.md
 |-- WhatsNew.md                        # release highlights
 |-- .editorconfig                      # analyzer rule suppressions
 |-- docs/                              # this documentation (wiki + Pages side menu)
-|-- SimpleXisoDrive.Core/              # shared class library (net10.0)
+|-- SimpleXisoDrive.Core/              # shared class library (net11.0)
 |   |-- ImagePathResolver.cs            # extension/directory/current-dir resolution
 |   |-- ConsoleKeyPress.cs              # shared interactive key wait
 |   |-- InvalidImageException.cs
@@ -299,7 +299,7 @@ CSharp_SimpleXisoDrive/
 |   |-- Services/                       # logging, bug reports, stats, updates, API key
 |   `-- Vfs/                            # XisoVfsVolume, ZarVfsVolume, CHD, image.iso,
 |                                       # VfsVolumeFactory and ownership decorators
-|-- SimpleXisoDrive/                    # Windows application (net10.0-windows, Dokan)
+|-- SimpleXisoDrive/                    # Windows application (net11.0-windows, Dokan)
 |   |-- Program.cs
 |   |-- CommandLineParser.cs            # argument parsing/validation
 |   |-- CommandLineException.cs         # invalid-argument error with usage hint
@@ -315,11 +315,11 @@ CSharp_SimpleXisoDrive/
 |   |   |-- CommandLineArguments.cs     # parsed command-line data
 |   |   `-- DokanInstallationStatus.cs  # detected Dokan installation state
 |   `-- icon/xiso.ico, icon/xiso.png
-|-- SimpleXisoDrive.Unix/               # Linux/macOS application (net10.0, FUSE 3)
+|-- SimpleXisoDrive.Unix/               # Linux/macOS application (net11.0, FUSE 3)
 |   |-- Program.cs
 |   `-- FuseVolumeAdapter.cs            # IVfsVolume -> IFuseVolume path adaptation
-|-- SimpleXisoDrive.Tests/              # xUnit test project (net10.0-windows)
-`-- SimpleXisoDrive.Unix.Tests/         # xUnit test project (net10.0)
+|-- SimpleXisoDrive.Tests/              # xUnit test project (net11.0-windows)
+`-- SimpleXisoDrive.Unix.Tests/         # xUnit test project (net11.0)
 ```
 
 ---
@@ -329,19 +329,22 @@ CSharp_SimpleXisoDrive/
 | Package | Version | Purpose |
 | --- | --- | --- |
 | `DokanNet` | 2.3.0.3 | Managed wrapper over the Dokan user-mode file system library. |
-| `Serilog` | 4.4.0 | Structured logging core. |
+| `Serilog` | 4.4.1 | Structured logging core. |
 | `Serilog.Sinks.Console` | 6.1.1 | Console log output. |
 | `Serilog.Sinks.File` | 7.0.0 | Rolling file log output. |
-| `CHDSharp` | 1.6.3 | Pure-C# CHD reader: opens Xbox ISO CHDs and decompresses hunks on demand through `ChdImageStream`. |
-| `XISOSharp` | 1.9.0 | Xbox image library: `XisoImage`/`XisoImageSource` detect ISO/CISO/CCI/GOD sources, probe XDVDFS and serve entries/streams. CCI/CCIM decoding is CCISharp-backed inside the package. |
+| `CHDSharp` | 1.7.3 | Pure-C# CHD reader: opens Xbox ISO CHDs and decompresses hunks on demand through `ChdImageStream`. |
+| `XISOSharp` | 2.2.0 | Xbox image library: `XisoImage`/`XisoImageSource` detect ISO/CISO/CCI/GOD sources, probe XDVDFS and serve entries/streams. CCI/CCIM decoding is CCISharp-backed inside the package. |
 | `StfsSharp` | 1.0.0 | Xbox 360 STFS/GOD reader; `GodHeader` resolves GOD header/`.data`/parent paths and maps SVOD fragments. |
 | `ZArchiveSharp` | 1.4.0 | Pure-C# ZArchive reader/writer; the mount-friendly reader API (node handles, entry streams, failure reasons) is used to mount `.zar` volumes. |
 | `LibFuseSharp` | 1.0.1 | FUSE 3 high-level mount library (MIT), consumed from NuGet; source lives in <https://github.com/purelogiccode/LibFuseSharp>. |
-| `Meziantou.Analyzer` | 3.0.322 | Build-time code analyzers. |
+| `Meziantou.Analyzer` | 3.0.344 | Build-time code analyzers. |
 | `Roslynator.Analyzers` | 5.0.1 | Build-time code analyzers. |
 
-Test projects: `Microsoft.NET.Test.Sdk` 18.11.0, `xunit` 2.9.3, `xunit.runner.visualstudio` 4.0.1,
-`coverlet.collector` 10.1.0.
+`XISOSharp` 2.x declares a build-only `Microsoft.NET.ILLink.Tasks` 11.0.0 dependency. The projects
+target .NET 11, which supplies the same linker version, so single-file publishing is warning-free.
+
+Test projects: `Microsoft.NET.Test.Sdk` 18.12.0, `xunit` 2.9.3, `xunit.runner.visualstudio` 4.0.1,
+`coverlet.collector` 10.1.1.
 
 ---
 

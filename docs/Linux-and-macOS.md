@@ -10,7 +10,7 @@ library.
 
 | Platform | Requirement |
 | --- | --- |
-| Both | .NET 10.0 Runtime (the base runtime). |
+| Both | .NET 11.0 Runtime (the base runtime). |
 | Linux | FUSE 3: the `libfuse3` library and the `fuse3` tools (`fusermount3`). |
 | macOS | [macFUSE](https://macfuse.io). macOS 15.4+ can use its FSKit backend, which needs no kernel extension. |
 

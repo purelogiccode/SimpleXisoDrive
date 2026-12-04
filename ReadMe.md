@@ -8,7 +8,7 @@
 [![Issues](https://img.shields.io/github/issues/purelogiccode/SimpleXisoDrive?logo=github)](https://github.com/purelogiccode/SimpleXisoDrive/issues)
 [![Last commit](https://img.shields.io/github/last-commit/purelogiccode/SimpleXisoDrive?logo=git)](https://github.com/purelogiccode/SimpleXisoDrive/commits/master)
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](#license)
-[![.NET](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
+[![.NET](https://img.shields.io/badge/.NET-11.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 ![Windows](https://img.shields.io/badge/Windows-x64_%7C_ARM64-0078D6?logo=windows&logoColor=white)
 ![Linux](https://img.shields.io/badge/Linux-x64_%7C_ARM64-FCC624?logo=linux&logoColor=black)
 ![macOS](https://img.shields.io/badge/macOS-x64_%7C_ARM64-000000?logo=apple&logoColor=white)
@@ -47,14 +47,14 @@ The application is designed for extreme memory efficiency and supports **Windows
 
 ## Install dependencies
 
-The release bundles are **framework-dependent single-file executables**, so the .NET runtime and the
-mount driver for your platform must be installed before the app can run.
+The release bundles are **framework-dependent single-file executables**, so the .NET 11 runtime and
+the mount driver for your platform must be installed before the app can run.
 
-### 1. Install the .NET 10.0 Runtime (all platforms)
+### 1. Install the .NET 11.0 Runtime (all platforms)
 
-Download and install the **.NET 10.0 Runtime** (the base runtime; the Desktop Runtime is not required):
+Download and install the **.NET 11.0 Runtime** (the base runtime; the Desktop Runtime is not required):
 
-*   <https://dotnet.microsoft.com/download/dotnet/10.0>
+*   <https://dotnet.microsoft.com/download/dotnet/11.0>
 
 Verify with:
 
@@ -62,7 +62,7 @@ Verify with:
 dotnet --list-runtimes
 ```
 
-Look for an entry such as `Microsoft.NETCore.App 10.x.x`.
+Look for an entry such as `Microsoft.NETCore.App 11.x.x`.
 
 ### 2. Install the mount driver
 
@@ -175,7 +175,7 @@ See [Getting Started](docs/Getting-Started.md) and the
 
 ## Technical Details
 
-*   **XDVDFS Parsing:** Uses the XISOSharp 1.9.0 library (`XisoImage`/`XisoImageSource`) to traverse the Xbox-specific binary tree structure, including rebuilt sector-0 images, CISO/CCI containers and GOD/SVOD containers (StfsSharp-backed).
+*   **XDVDFS Parsing:** Uses the XISOSharp 2.2.0 library (`XisoImage`/`XisoImageSource`) to traverse the Xbox-specific binary tree structure, including rebuilt sector-0 images, CISO/CCI containers and GOD/SVOD containers (StfsSharp-backed).
 *   **CCI Discovery:** Uses XISOSharp's `XisoImageSource` detection (CCISharp-backed) for `.cci` split-set resolution, including multi-digit part names and standalone numeric images.
 *   **CHD Parsing:** Uses the CHDSharp library to decompress CHD hunks on demand (all CHD versions V1–V5 and codecs), exposing the decompressed Xbox image to the XDVDFS parser. Only CHDs whose decompressed image is a valid Xbox ISO are mounted; differential child CHDs must be merged with their parent first.
 *   **ZArchive Parsing:** Mounts the ZArchive directory tree with on-demand zstd block decompression, and detects a single embedded XISO image automatically.

@@ -21,7 +21,7 @@ Repository: <https://github.com/purelogiccode/SimpleXisoDrive>
 
 Include as much of the following as possible:
 
-1. Application version (shown in logs; currently 1.6.0).
+1. Application version (shown in logs; currently 1.7.0).
 2. Operating system and architecture (Windows x64/ARM64, Linux or macOS).
 3. Mount backend version: Dokan on Windows, FUSE 3 / macFUSE on Linux and macOS.
 4. The exact command line used.
@@ -36,7 +36,7 @@ Never attach copyrighted game data; a description of the failure and log excerpt
 
 ## Development setup
 
-1. Install the **.NET 10 SDK**.
+1. Install the **.NET 11 SDK**.
 2. Clone the repository.
 3. Build and test:
 

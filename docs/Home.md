@@ -8,7 +8,7 @@ exposes their contents directly in the file manager.
 On Windows the application is built on the [Dokan](https://github.com/dokan-dev/dokany) user-mode
 file system driver through [DokanNet](https://github.com/dokan-dev/dokany/tree/master/dokan-dotnet);
 on Linux and macOS it uses the FUSE 3 high-level API (`libfuse3` / macFUSE). All platforms share the
-XISOSharp 1.9 library (`XisoImage`) that parses the Xbox Disc Video File System (**XDVDFS**). CHD
+XISOSharp 2.2 library (`XisoImage`) that parses the Xbox Disc Video File System (**XDVDFS**). CHD
 files are decompressed hunk-by-hunk with the CHDSharp library, ZArchive files are read directly with
 on-demand zstd decompression, and GOD/SVOD containers are mapped through the StfsSharp reader. The
 source image is never modified: every write operation is rejected at the file system layer.
@@ -100,15 +100,15 @@ Developed by [PureLogic Code](https://purelogiccode.com/) and released under the
 | Property | Value |
 | --- | --- |
 | Application name | SimpleXisoDrive |
-| Current version | 1.6.0 |
+| Current version | 1.7.0 |
 | Platform | Windows (x64, ARM64), Linux (x64, ARM64), macOS (x64, ARM64) |
-| Target framework | .NET 10 (`net10.0-windows` / `net10.0`) |
+| Target framework | .NET 11 (`net11.0-windows` / `net11.0`) |
 | FUSE library | `LibFuseSharp` 1.0.1 (NuGet, MIT) |
 | File systems | XDVDFS (Xbox disc format), ZArchive (`ZARCHIVE`) |
 | Access mode | Read-only |
 | Volume label | `XBOX_ISO` (ISO/CHD/GOD) / `XBOX_ZAR` (ZArchive) |
 | File system name | `XDVDFS` (ISO/CHD/GOD) / `ZARCHIVE` (ZArchive) |
-| Prerequisites | Windows: Dokan 2.1+; Linux: FUSE 3; macOS: macFUSE; .NET 10 Runtime |
+| Prerequisites | Windows: Dokan 2.1+; Linux: FUSE 3; macOS: macFUSE; .NET 11 Runtime |
 | License | GPL-3.0 |
 | Repository | <https://github.com/purelogiccode/SimpleXisoDrive> |
 

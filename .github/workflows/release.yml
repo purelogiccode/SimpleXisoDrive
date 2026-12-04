@@ -53,11 +53,11 @@ jobs:
           "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
       - name: Setup .NET
-        # 10.0.x, not `global-json-file`: the repo pins `10.0.0` with
+        # 11.0.x, not `global-json-file`: the repo pins `11.0.0` with
         # rollForward latestMajor, which setup-dotnet cannot resolve.
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
           cache: true
           cache-dependency-path: |
             **/*.csproj
@@ -118,7 +118,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
           cache: true
           cache-dependency-path: |
             **/*.csproj
@@ -236,8 +236,8 @@ jobs:
 
           | Platform | What to install |
           | --- | --- |
-          | All | [.NET 10.0 Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) - the base runtime is enough (the Desktop Runtime is not required). |
-          | Windows | [Dokan 2.x](https://github.com/dokan-dev/dokany/releases) - restart Windows after installing so the driver loads. |
+          | All | [.NET 11.0 Runtime](https://dotnet.microsoft.com/download/dotnet/11.0) - the base runtime is enough (the Desktop Runtime is not required). |
+          | Windows | [Dokan 2.1+](https://github.com/dokan-dev/dokany/releases) - restart Windows after installing so the driver loads. |
           | Linux | FUSE 3: `libfuse3` plus the `fuse3` tools, for example `sudo apt install libfuse3-3 fuse3` (Fedora: `sudo dnf install fuse3 fuse3-libs`; Arch: `sudo pacman -S fuse3`). Make sure `/dev/fuse` exists (`sudo modprobe fuse`) and `fusermount3` is on `PATH`. |
           | macOS | [macFUSE](https://macfuse.io) - allow the system extension when prompted. macOS 15.4 or later can use the FSKit backend, which needs no kernel extension. |
 

@@ -12,11 +12,11 @@ separate [LibFuseSharp](https://github.com/purelogiccode/LibFuseSharp) repositor
 | Property | Value |
 | --- | --- |
 | Projects | `SimpleXisoDrive.Tests` (application/core), `SimpleXisoDrive.Unix.Tests` (Unix front end and `FuseVolumeAdapter`) |
-| Frameworks | `net10.0-windows` (core suite), `net10.0` (Unix suite) |
+| Frameworks | `net11.0-windows` (core suite), `net11.0` (Unix suite) |
 | Test framework | xUnit 2.9.3 |
 | Runner | `xunit.runner.visualstudio` 4.0.1 |
-| Coverage collector | `coverlet.collector` 10.1.0 |
-| Test count | 448 app tests (version 1.6.0): 414 core + 34 Unix |
+| Coverage collector | `coverlet.collector` 10.1.1 |
+| Test count | 448 app tests (version 1.7.0): 414 core + 34 Unix |
 | Library tests | 55 in the separate LibFuseSharp repository; 503 combined |
 
 The application exposes internals to the test projects through `InternalsVisibleTo` in

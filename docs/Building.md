@@ -8,8 +8,8 @@ This page describes how to build SimpleXisoDrive from source.
 
 | Requirement | Notes |
 | --- | --- |
-| Windows, Linux or macOS | The shared core and the Unix app target `net10.0`; the Windows app targets `net10.0-windows`. |
-| .NET 10 SDK | Version 10.0.0 or later. The repository pins the SDK in `global.json`. |
+| Windows, Linux or macOS | The shared core and the Unix app target `net11.0`; the Windows app targets `net11.0-windows`. |
+| .NET 11 SDK | Version 11.0.0 or later. The repository pins the SDK in `global.json`. |
 | Git | To clone the repository. |
 | Dokan (Windows) / FUSE 3 (Linux, macOS) | **Not** required to build. Required to run the built executable. |
 
@@ -24,7 +24,7 @@ The `global.json` file specifies:
 ```json
 {
   "sdk": {
-    "version": "10.0.0",
+    "version": "11.0.0",
     "rollForward": "latestMajor",
     "allowPrerelease": false
   }
@@ -40,10 +40,10 @@ The `global.json` file specifies:
 | Path | Contents |
 | --- | --- |
 | `CSharp_SimpleXisoDrive.sln` | Solution with all projects |
-| `SimpleXisoDrive.Core/` | Shared class library (`net10.0`): VFS, image parsing, services |
-| `SimpleXisoDrive/` | Windows application project (`net10.0-windows`, Dokan) |
-| `SimpleXisoDrive.Unix/` | Linux/macOS application project (`net10.0`, FUSE 3) |
-| `SimpleXisoDrive.Tests/` | xUnit test project (`net10.0-windows`) |
+| `SimpleXisoDrive.Core/` | Shared class library (`net11.0`): VFS, image parsing, services |
+| `SimpleXisoDrive/` | Windows application project (`net11.0-windows`, Dokan) |
+| `SimpleXisoDrive.Unix/` | Linux/macOS application project (`net11.0`, FUSE 3) |
+| `SimpleXisoDrive.Tests/` | xUnit test project (`net11.0-windows`) |
 | `docs/` | This documentation |
 
 The FUSE 3 mount library is **not** part of this repository. It is consumed from NuGet as
@@ -76,7 +76,7 @@ dotnet run --project SimpleXisoDrive/SimpleXisoDrive.csproj -- "D:\Games\Halo.is
 dotnet run --project SimpleXisoDrive.Unix/SimpleXisoDrive.Unix.csproj -- ~/Games/Halo.iso ~/mnt/halo
 ```
 
-Build output defaults to `SimpleXisoDrive/bin/<Configuration>/net10.0-windows/`.
+Build output defaults to `SimpleXisoDrive/bin/<Configuration>/net11.0-windows/`.
 
 ---
 
@@ -85,7 +85,7 @@ Build output defaults to `SimpleXisoDrive/bin/<Configuration>/net10.0-windows/`.
 The project targets Windows x64/ARM64 and Linux/macOS x64/ARM64. Publish with a runtime identifier:
 
 ```shell
-# Framework-dependent (requires .NET 10 Runtime installed)
+# Framework-dependent (requires .NET 11 Runtime installed)
 dotnet publish SimpleXisoDrive/SimpleXisoDrive.csproj -c Release -r win-x64
 dotnet publish SimpleXisoDrive.Unix/SimpleXisoDrive.Unix.csproj -c Release -r linux-x64
 dotnet publish SimpleXisoDrive.Unix/SimpleXisoDrive.Unix.csproj -c Release -r osx-arm64
@@ -101,8 +101,8 @@ dotnet publish SimpleXisoDrive/SimpleXisoDrive.csproj -c Release -r win-x64 --se
 dotnet publish SimpleXisoDrive/SimpleXisoDrive.csproj -c Release -r win-arm64 --self-contained true
 ```
 
-Published output lands in `SimpleXisoDrive/bin/Release/net10.0-windows/<rid>/publish/`
-for the Windows app and `SimpleXisoDrive.Unix/bin/Release/net10.0/<rid>/publish/`
+Published output lands in `SimpleXisoDrive/bin/Release/net11.0-windows/<rid>/publish/`
+for the Windows app and `SimpleXisoDrive.Unix/bin/Release/net11.0/<rid>/publish/`
 for the Unix app.
 
 The FUSE 3 mount library is consumed from NuGet; it is not packed from this repository:
@@ -116,11 +116,11 @@ Library source, tests and packing instructions are in
 `SimpleXisoDrive.Unix/SimpleXisoDrive.Unix.csproj`.
 
 Release bundles use the **framework-dependent single-file** publish — one executable per bundle
-(no runtime included, hence the .NET 10 Runtime prerequisite) plus `ReadMe.md`, `WhatsNew.md` and
+(no runtime included, hence the .NET 11 Runtime prerequisite) plus `ReadMe.md`, `WhatsNew.md` and
 `LICENSE.txt`:
 
 ```powershell
-$version = '1.6.0'
+$version = '1.7.0'
 $targets = @(
     @{ Rid = 'win-x64';     Project = 'SimpleXisoDrive/SimpleXisoDrive.csproj';         Binary = 'SimpleXisoDrive.exe' },
     @{ Rid = 'win-arm64';   Project = 'SimpleXisoDrive/SimpleXisoDrive.csproj';         Binary = 'SimpleXisoDrive.exe' },
@@ -166,9 +166,9 @@ The version is defined in the project files and they must be updated together:
 | `SimpleXisoDrive.Tests/SimpleXisoDrive.Tests.csproj` | `<AssemblyVersion>` and `<FileVersion>` |
 | `SimpleXisoDrive.Unix.Tests/SimpleXisoDrive.Unix.Tests.csproj` | `<AssemblyVersion>` and `<FileVersion>` |
 
-The current version is **1.6.0**. The update checker parses the three-part (`major.minor.patch`)
+The current version is **1.7.0**. The update checker parses the three-part (`major.minor.patch`)
 portion of GitHub release tags, so release tags should follow that pattern (for example,
-`release_1.6.0`).
+`release_1.7.0`).
 
 The `LibFuseSharp` package is versioned independently in its own repository (currently `1.0.1`)
 and pinned by the `PackageReference` in `SimpleXisoDrive.Unix`. Release the library first, then
@@ -180,8 +180,8 @@ update that pin; see [`AGENTS.md`](https://github.com/purelogiccode/SimpleXisoDr
 
 | Setting | Value |
 | --- | --- |
-| Target frameworks | `net10.0-windows` (Windows app, core tests), `net10.0` (core, Unix app, Unix tests); the external `LibFuseSharp` package targets `net8.0`/`net9.0`/`net10.0` |
-| Language version | 14 |
+| Target frameworks | `net11.0-windows` (Windows app, core tests), `net11.0` (core, Unix app, Unix tests); the external `LibFuseSharp` package targets `net8.0`/`net9.0`/`net10.0` |
+| Language version | 15 |
 | Nullable | Enabled |
 | Implicit usings | Enabled |
 | Output type | `Exe` (console) |
@@ -199,7 +199,7 @@ The application, the shared core and the `LibFuseSharp` repository reference the
 
 | Analyzer | Purpose |
 | --- | --- |
-| `Meziantou.Analyzer` 3.0.322 | Best-practice and performance rules |
+| `Meziantou.Analyzer` 3.0.344 | Best-practice and performance rules |
 | `Roslynator.Analyzers` 5.0.1 | Code quality and style rules |
 
 Three rules are disabled in `.editorconfig`:
@@ -244,8 +244,8 @@ To cut a release:
 4. Tag and push:
 
    ```shell
-   git tag release_1.6.0
-   git push origin release_1.6.0
+   git tag release_1.7.0
+   git push origin release_1.7.0
    ```
 
 5. Watch the workflow create the GitHub release with the Windows, Linux and macOS zips attached.
@@ -264,7 +264,7 @@ dotnet test CSharp_SimpleXisoDrive.sln -c Release
 
 | Symptom | Cause / fix |
 | --- | --- |
-| `SDK '10.0.0' not found` | Install the .NET 10 SDK. `rollForward` allows newer major versions, but the SDK must be at least 10. |
+| `SDK '11.0.0' not found` | Install the .NET 11 SDK. `rollForward` allows newer major versions, but the SDK must be at least 11. |
 | Package restore failures | Check network/proxy access to NuGet. |
-| `MSB3644` reference assemblies not found | Install the .NET 10 SDK; do not rely on an older Visual Studio. |
+| `MSB3644` reference assemblies not found | Install the .NET 11 SDK; do not rely on an older Visual Studio. |
 | Build succeeds but the app exits immediately | Dokan is missing at runtime; see [Installation](Installation). |

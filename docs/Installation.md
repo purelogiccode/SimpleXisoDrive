@@ -11,7 +11,7 @@ For Linux/macOS usage details see [Linux and macOS](Linux-and-macOS).
 | Requirement | Details |
 | --- | --- |
 | Operating system | Windows 10 or 11 (x64/ARM64), Linux (x64/ARM64), macOS (Intel/Apple silicon) |
-| Runtime | .NET 10.0 Runtime (base runtime; self-contained builds bundle it) |
+| Runtime | .NET 11.0 Runtime (base runtime; self-contained builds bundle it) |
 | Mount driver | Windows: Dokan 2.1.0 or newer; Linux: FUSE 3 (`libfuse3` plus the `fuse3` tools); macOS: macFUSE |
 | Privileges | Windows drive-letter mounts are most reliable elevated; Linux FUSE does not need `sudo`; macOS requires allowing the macFUSE system extension |
 | Disk usage | A few MB for the application; images are streamed, not copied |
@@ -21,12 +21,12 @@ the images it opens.
 
 ---
 
-## Step 1 - Install the .NET 10.0 Runtime (all platforms)
+## Step 1 - Install the .NET 11.0 Runtime (all platforms)
 
-Framework-dependent builds require the **.NET 10.0 Runtime** (the base runtime; the Desktop
+Framework-dependent builds require the **.NET 11.0 Runtime** (the base runtime; the Desktop
 Runtime also works but is not required).
 
-1. Open <https://dotnet.microsoft.com/download/dotnet/10.0>.
+1. Open <https://dotnet.microsoft.com/download/dotnet/11.0>.
 2. Choose the **.NET Runtime** for your architecture (`x64` or `ARM64`).
 3. Install it.
 4. Verify the installation:
@@ -35,7 +35,7 @@ Runtime also works but is not required).
    dotnet --list-runtimes
    ```
 
-   Look for an entry such as `Microsoft.NETCore.App 10.x.x`.
+   Look for an entry such as `Microsoft.NETCore.App 11.x.x`.
 
 Self-contained release builds bundle the runtime and do not require this step.
 
